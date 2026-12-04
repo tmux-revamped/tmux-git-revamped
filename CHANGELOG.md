@@ -1,5 +1,25 @@
 # Changelog
 
+# [4.0.0](https://github.com/tmux-revamped/tmux-git-revamped/compare/v3.0.0...v4.0.0) (2026-12-04)
+
+
+* feat!: rewrite the plugin in POSIX sh ([9b33d7d](https://github.com/tmux-revamped/tmux-git-revamped/commit/9b33d7d281749ff86ae2f7da54d3b97f283a1af5))
+
+
+### BREAKING CHANGES
+
+* the script moved from src/git.sh to bin/git-revamped,
+and "git.sh start" is now "git-revamped apply". An unknown command is
+a usage error with exit 1, where it printed nothing and exited 0.
+bash is no longer required. A tmux option set to nothing now means its
+default, where it used to mean nothing: an empty key_menu binds M-v,
+so set it to off to bind nothing; an empty icon, ci label or reset
+takes its default, so set it to off to hide it; an empty colour takes
+its default, so set it to #[default] for none; an empty untracked,
+conflict, state or ci shows the segment, so set it to 0 to hide it.
+The environment variables CACHE_PREFIX, CACHE_SYNC, CACHE_MAX_RUN,
+TICKER_MAX_TICKS and the PLUGIN_LOG ones are gone.
+
 # [3.0.0](https://github.com/tmux-revamped/tmux-git-revamped/compare/v2.0.1...v3.0.0) (2026-11-18)
 
 
