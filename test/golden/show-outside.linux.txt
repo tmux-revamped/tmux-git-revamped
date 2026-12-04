@@ -1,0 +1,3 @@
+$ git-revamped show
+git-revamped: <path> is not a git repository
+exit 1

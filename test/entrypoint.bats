@@ -1,85 +1,144 @@
 #!/usr/bin/env bats
 
-load "${BATS_TEST_DIRNAME}/tmux_helpers.bash"
+# shellcheck source=test/git_helpers.bash
+source "${BATS_TEST_DIRNAME:-.}/git_helpers.bash"
 
 setup() {
-  setup_tmux_server
-  tmux set-option -g status-right '#{git}'
-  tmux set-option -g status-left '#{git_branch}'
+  git_setup
 }
 
 teardown() {
-  teardown_tmux_server
+  git_teardown
 }
 
-status_job() {
-  local option="${1}" job
-  job="$(tmux show-option -gv "${option}")"
-  job="${job#\#(}"
-  printf '%s' "${job%)}"
-}
-
-make_repo() {
-  local dir="${1}"
-  mkdir -p "${dir}"
-  git -C "${dir}" init -q -b trunk
-  git -C "${dir}" -c user.name=t -c user.email= commit -q --allow-empty -m init
-}
-
-@test "entrypoint - the status job quotes the pane path" {
-  bash "${PLUGIN_DIR}/git-revamped.tmux"
-
-  run tmux show-option -gv status-right
-
-  [[ "${output}" == *"status #{q:pane_current_path})"* ]]
-}
-
-@test "entrypoint - the branch job quotes the pane path" {
-  bash "${PLUGIN_DIR}/git-revamped.tmux"
-
-  run tmux show-option -gv status-left
-
-  [[ "${output}" == *"branch #{q:pane_current_path})"* ]]
-}
-
-@test "entrypoint - a repository whose path holds a space renders its branch" {
-  local repo="${BATS_TEST_TMPDIR}/with space/repo"
-  make_repo "${repo}"
-  bash "${PLUGIN_DIR}/git-revamped.tmux"
-  local job
-  job="$(status_job status-left)"
-
-  run sh -c "${job//\#\{q:pane_current_path\}/$(printf '%q' "${repo}")}"
-
-  [[ "${output}" == *"trunk"* ]]
-}
-
-@test "entrypoint - a pane path holding a quote renders its branch" {
+@test "entrypoint - git tracks the entry point and the tool as executable" {
   # Arrange
-  local repo="${BATS_TEST_TMPDIR}/it's here/repo"
-  make_repo "${repo}"
-  tmux new-window -d -t test:9 -c "${repo}" 'sleep 30'
-  bash "${PLUGIN_DIR}/git-revamped.tmux"
-  local job
-  job="$(tmux display-message -p -t test:9 "$(status_job status-left)")"
+  local modes
 
   # Act
-  run sh -c "${job}"
+  modes=$(git -C "${ROOT}" ls-files --stage -- git-revamped.tmux bin/git-revamped)
 
   # Assert
-  [[ "${output}" == *"trunk"* ]]
+  run awk '$1 != "100755" { bad++ } END { print NR ":" bad + 0 }' <<<"${modes}"
+  [[ "${output}" == "2:0" ]]
 }
 
-@test "entrypoint - lazygit and browse stay unbound by default" {
+@test "entrypoint - loading through run-shell prints nothing, binds M-v and turns the placeholders into jobs" {
   # Arrange
-  local keys
+  tmux set-option -g status-right '#{git} #{git_branch}'
 
   # Act
-  bash "${PLUGIN_DIR}/git-revamped.tmux"
+  run tmux run-shell "'${ROOT}/git-revamped.tmux'"
 
   # Assert
-  keys="$(tmux list-keys -T prefix)"
-  [[ "${keys}" == *" M-v "*" menu #{q:pane_current_path}"* ]] || false
-  [[ "${keys}" != *" lazygit "* ]] || false
-  [[ "${keys}" != *" browse "* ]]
+  [[ "${output}" == "" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == "#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}) #('${ROOT}/bin/git-revamped' branch #{q:pane_current_path})" ]]
+  run tmux list-keys -T prefix
+  [[ "${output}" == *"M-v"*"git-revamped"* ]]
+}
+
+@test "entrypoint - the entry point runs on its own when executed, as TPM does, and a second load changes nothing" {
+  # Arrange
+  tmux set-option -g status-left '#{git_branch}'
+  "${ROOT}/git-revamped.tmux"
+  local first
+  first=$(tmux show-options -g)
+
+  # Act
+  "${ROOT}/git-revamped.tmux"
+
+  # Assert
+  actual="$(tmux show-options -g)"
+  [[ "${actual}" == "${first}" ]]
+}
+
+@test "entrypoint - a plugin folder with a space in its name loads" {
+  # Arrange
+  local home="${WORK}/my plugins"
+  mkdir -p "${home}"
+  cp -Rf "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/git-revamped.tmux" "${home}/"
+  tmux set-option -g status-right '#{git_branch}'
+
+  # Act
+  load_plugin "${home}"
+
+  # Assert
+  run tmux show-option -gqv status-right
+  [[ "${output}" == "#('${home}/bin/git-revamped' branch #{q:pane_current_path})" ]]
+}
+
+@test "entrypoint - loading in the options mode starts a daemon, and reloading in the jobs mode releases it" {
+  # Arrange
+  option render options
+  tmux set-option -g status-right '#{git}'
+  load_plugin
+  wait_for held_filled ticker_pid
+  option render jobs
+  tmux set-option -g status-right '#{git}'
+
+  # Act
+  load_plugin
+
+  # Assert
+  actual="$(held ticker_pid)"
+  [[ "${actual}" == "" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == "#('${ROOT}/bin/git-revamped' status #{q:pane_current_path})" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working and turns the placeholder into its published option" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${GIT_REVAMPED_SETTINGS}" | cut -f 1 && printf "%s\n" ${GIT_REVAMPED_LIVE:-}' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@git_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+  tmux set-option -g @git_revamped_render options
+  tmux set-option -g status-right '#{git_branch} end'
+
+  # Act
+  tmux run-shell "'${ROOT}/git-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == '#{E:@git_revamped_out_branch} end' ]]
+}
+
+@test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
+  # Arrange
+  tmux set-option -g @git_revamped_render options
+  tmux set-option -g status-right $'a\n#{git_branch} \\n\nb'
+
+  # Act
+  tmux run-shell "'${ROOT}/git-revamped.tmux' >'${BATS_TEST_TMPDIR}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux -u show-option -gqv status-right
+  [[ "${output}" == $'a\n#{E:@git_revamped_out_branch} \\n\nb' ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/git.sh\"; GIT_REVAMPED_PLAN=; git_revamped_emit set-option -g @several \"\$2\"; git_revamped_lines; git_revamped_json; git_revamped_send; GIT_REVAMPED_PLAN=; git_revamped_emit set-option -g @again \"\$2\"; git_revamped_send_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

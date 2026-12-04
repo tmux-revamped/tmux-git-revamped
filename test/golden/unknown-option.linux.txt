@@ -1,0 +1,3 @@
+$ git-revamped --frobnicate
+git-revamped: unknown option '--frobnicate'. run 'git-revamped help' for usage.
+exit 1

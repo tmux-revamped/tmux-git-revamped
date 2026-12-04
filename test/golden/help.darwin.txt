@@ -1,0 +1,154 @@
+$ git-revamped help
+git-revamped - the branch, changes and provider counts in the status bar
+
+usage:
+  git-revamped apply          bind the keys and fill the placeholders
+  git-revamped list           print what apply would send to tmux
+  git-revamped status [DIR]   print the status of a folder from the cache,
+                              and start a refresh when the cache is old
+  git-revamped branch [DIR]   print the branch of a folder
+  git-revamped show [DIR]     read a folder now and print its status
+  git-revamped refresh [DIR]  read a folder now and cache its status
+  git-revamped menu [DIR]     open the branch menu in tmux
+  git-revamped checkout DIR BRANCH
+                              switch a folder to a branch
+  git-revamped lazygit [DIR]  open lazygit in tmux
+  git-revamped browse [DIR]   open the repository page in the browser
+  git-revamped daemon         publish the status of every pane on every
+                              tick, for the options render mode
+  git-revamped doctor [DIR]   check this machine
+  git-revamped version        print the version
+  git-revamped help           print this page
+
+DIR is the current folder when it is left out.
+
+keys:
+  --key-menu KEY              the prefix key for the branch menu, or off
+  --key-lazygit KEY           the prefix key for lazygit, default none
+  --key-browse KEY            the prefix key for the browse action, default
+                              none
+
+status:
+  --render MODE               jobs or options
+  --interval SECONDS          how long a cached status stays fresh
+  --max-branch COUNT          characters of the branch kept before it ends
+                              in three dots
+  --untracked 0|1             the count of untracked files
+  --staged 0|1                the count of staged files
+  --conflict 0|1              the count of files in conflict
+  --state 0|1                 the rebase, merge, cherry-pick, revert, bisect
+                              or am in progress
+  --stash 0|1                 the count of stashes
+  --ahead-behind 0|1          the commits ahead of and behind the upstream
+  --upstream 0|1              the upstream, or local when it has none
+  --base-branch BRANCH        the commits on HEAD that BRANCH lacks
+  --worktree 0|1              a flag for a linked worktree
+  --submodule 0|1             the count of submodules that differ
+  --last-commit 0|1           the age of the last commit
+  --clean 0|1                 a flag for a tree with nothing to commit
+  --autofetch 0|1             fetch in the background
+  --autofetch-interval MIN    minutes between two fetches of one folder
+
+provider:
+  --web 0|1                   the provider counts and the CI status
+  --web-interval SECONDS      how long the provider counts stay fresh
+  --web-zero 0|1              0 hides a provider count of zero
+  --ci 0|1                    0 drops the CI status
+  --gh-accounts PAIRS         owner=account pairs, separated by spaces
+
+look:
+  --icons SET                 ascii, or nerd for a Nerd Font glyph
+  --KIND-color STYLE          the style of a segment
+  --KIND-icon TEXT            the icon of a segment, off for none
+  --branch-color STYLE        the style of the branch
+  --branch-icon TEXT          the icon of the branch, off for none
+  --ci-STATUS-color STYLE     the style of the CI status
+  --ci-STATUS-icon TEXT       the icon of the CI status
+  --ci-STATUS-label TEXT      the word of the CI status, off for none
+  --before TEXT               text before the status
+  --after TEXT                text after the status
+  --reset STYLE               what closes every segment, off for none
+
+output:
+  --json                      list prints one JSON object
+  --theme NAME                the look: kodougu, catppuccin-mocha,
+                              catppuccin-latte, dracula, nord, gruvbox,
+                              tokyo-night or mono
+
+environment:
+  GIT_REVAMPED_<SETTING>   the same as the option of that name, such as
+                           GIT_REVAMPED_INTERVAL for --interval
+  GIT_REVAMPED_THEME       the look, when --theme is not given
+  GIT_REVAMPED_ACCENT      a colour such as #CBA6F7 for the accent
+  KODOUGU_THEME            the family look, when neither is given
+  KODOUGU_ACCENT           the family accent, when the tool's is unset
+  NO_COLOR                 turn colour off
+
+tmux options:
+  @git_revamped_key_menu           key of the branch menu (default M-v)
+  @git_revamped_key_lazygit        key of lazygit (default none)
+  @git_revamped_key_browse         key of the browse action (default none)
+  @git_revamped_render             jobs or options (default jobs)
+  @git_revamped_interval           seconds a cached status stays fresh
+                                   (default 5)
+  @git_revamped_max_branch         branch characters kept (default 25)
+  @git_revamped_untracked          1 shows untracked files (default 1)
+  @git_revamped_staged             1 shows staged files (default 0)
+  @git_revamped_conflict           1 shows files in conflict (default 1)
+  @git_revamped_state              1 shows the operation in progress
+                                   (default 1)
+  @git_revamped_stash              1 shows the stashes (default 0)
+  @git_revamped_ahead_behind       1 shows ahead and behind (default 0)
+  @git_revamped_upstream           1 shows the upstream (default 0)
+  @git_revamped_base_branch        branch to compare with (default none)
+  @git_revamped_worktree           1 flags a linked worktree (default 0)
+  @git_revamped_submodule          1 shows dirty submodules (default 0)
+  @git_revamped_last_commit        1 shows the last commit age (default 0)
+  @git_revamped_clean              1 flags a clean tree (default 0)
+  @git_revamped_autofetch          1 fetches in the background (default 0)
+  @git_revamped_autofetch_interval minutes between fetches (default 5)
+  @git_revamped_web                1 adds the provider segment (default 0)
+  @git_revamped_web_interval       seconds the provider counts stay fresh
+                                   (default 300)
+  @git_revamped_web_zero           0 hides a count of zero (default 1)
+  @git_revamped_ci                 0 drops the CI status (default 1)
+  @git_revamped_gh_accounts        owner=account pairs (default none)
+  @git_revamped_before             text before the status (default none)
+  @git_revamped_after              text after the status (default none)
+  @git_revamped_reset              closes every segment (default #[default])
+  @git_revamped_icons              ascii or nerd (default ascii)
+  @git_revamped_<kind>_color       style of a segment (default per kind)
+  @git_revamped_<kind>_icon        icon of a segment (default per set)
+  @git_revamped_branch_color       style of the branch (default none)
+  @git_revamped_branch_icon        icon of the branch (default none)
+  @git_revamped_ci_<status>_color  style of the CI status (default green,
+                                   red or yellow)
+  @git_revamped_ci_<status>_icon   icon of the CI status (default CI)
+  @git_revamped_ci_<status>_label  word of the CI status (default pass,
+                                   fail or pending)
+  @revamped_theme                  the family look (default kodougu)
+
+notes:
+  A kind is changed, insertions, deletions, untracked, staged, conflict,
+  state, stash, ahead, behind, commit, pr, review, issue, bug, upstream,
+  noupstream, divergence, worktree, submodule or clean, written with
+  dashes in an option, such as --ci-pass-color. A status is pass, fail or
+  pending. An icon, a label or the reset set to off prints nothing, and a
+  flag whose icon is off is left out. An option set to nothing in tmux
+  means its default.
+  The placeholders are #{git}, the whole status, and #{git_branch}, the
+  branch only. Both print what the cache holds for the active pane's
+  folder at once, and start a background refresh when it is older than
+  the interval. With --render options each placeholder reads a pane option
+  that a background process fills on every tick, so a status refresh
+  starts no process.
+  On a terminal, show prints the status without the tmux styles.
+  The provider counts need gh or glab, logged in. A provider call that
+  runs longer than 10 seconds is stopped, and the last counts stay.
+
+examples:
+  git-revamped status
+  git-revamped show ~<path>
+  git-revamped --icons nerd --ahead-behind 1 apply
+  git-revamped list --json
+exit 0

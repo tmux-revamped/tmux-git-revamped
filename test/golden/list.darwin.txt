@@ -1,0 +1,3 @@
+$ git-revamped list
+bind-key M-v run-shell '<path> menu #{q:pane_current_path}
+exit 0

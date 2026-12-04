@@ -1,0 +1,6 @@
+#!/bin/sh
+
+[ -n "${GIT_REVAMPED_CORE_LOADED:-}" ] && return 0
+GIT_REVAMPED_CORE_LOADED=1
+
+readonly GIT_REVAMPED_VERSION="3.0.0"

@@ -1,0 +1,304 @@
+.TH GIT-REVAMPED 1 "2026-11-20" "git-revamped" "User Commands"
+.SH NAME
+git-revamped \- the branch, changes and provider counts of a repository in the tmux status bar
+.SH SYNOPSIS
+.B git-revamped
+.RI [ options ]
+.I command
+.RI [ folder ]
+.SH DESCRIPTION
+.B git-revamped
+shows the git state of the active pane's folder in the tmux status line: the
+branch, the count of changed files with the lines added and removed, the
+untracked files, the files in conflict and any rebase, merge, cherry-pick,
+revert, bisect or am in progress. Segments that are off by default add the
+staged files, the stashes, the commits ahead and behind, the upstream, the
+commits ahead of a base branch, a linked worktree, dirty submodules, the age
+of the last commit, a clean tree, and the open pull requests, review requests,
+issues, bugs and CI status from GitHub or GitLab.
+.PP
+The entry point
+.B git-revamped.tmux
+runs
+.B apply
+once when tmux loads the plugin. It binds the keys in one tmux call and
+replaces the placeholders #{git}, the whole status, and #{git_branch}, the
+branch only, in status-left and status-right.
+.PP
+A status call prints the cached value of the folder at once. When the value is
+older than the interval it starts a refresh in the background, so the status
+line never waits. In the options render mode one background process writes the
+value of every pane to a pane option, and the placeholders read it.
+.PP
+A detached HEAD shows the short hash and the nearest tag. Branch, tag and
+upstream names have every # doubled, so a name such as fix/#(cmd) shows
+literally.
+.PP
+The provider counts come from
+.BR gh
+or
+.BR glab ,
+logged in, run inside the repository. The provider is read from
+remote.origin.url, and an ssh host alias is resolved with
+.BR "ssh \-G" .
+On GitHub the account is the login in a noreply user.email, then the
+owner=account pair of the owner, then the active gh account. A provider call
+that runs longer than 10 seconds is stopped and the last counts stay.
+.PP
+An icon, a label or the reset set to off prints nothing, and a flag whose icon
+is off is left out. A tmux option set to nothing means its default. The
+command line outranks the environment, and the environment outranks the tmux
+option.
+.SH COMMANDS
+.TP
+.B apply
+Bind the keys and replace the status placeholders now. In the options render mode it also starts the daemon.
+.TP
+.B list
+Print every tmux command apply would send, one per line, and change nothing.
+.TP
+.BI status " [folder]"
+Print the cached status of a folder, the current one by default, and start a refresh in the background when the cache is old. Outside a repository it prints an empty line.
+.TP
+.BI branch " [folder]"
+Print the branch of a folder.
+.TP
+.BI show " [folder]"
+Read a folder now and print its status, without the tmux styles when the
+output is a terminal. It fails outside a repository.
+.TP
+.BI refresh " [folder]"
+Read a folder now and cache its status. It says nothing outside a repository.
+.TP
+.BI menu " [folder]"
+Open the branch menu in tmux: the local branches, and picking one checks it out. It refuses while the working tree has changes. The menu key runs it.
+.TP
+.BI checkout " folder branch"
+Switch a folder to a branch. The menu runs it.
+.TP
+.BI lazygit " [folder]"
+Open lazygit in a 90% popup rooted at the folder, or in a window on a tmux older than 3.2.
+.TP
+.BI browse " [folder]"
+Open the repository page in the browser with gh browse or glab repo view \-\-web.
+.PP
+A key says why in a tmux message and exits 0 when it cannot act: outside a repository, with no branch, without lazygit, gh or glab, with a remote that is neither GitHub nor GitLab, or when the tool fails.
+.TP
+.B daemon
+Publish the status and the branch of every pane in a repository, once per interval, until another daemon takes over or the tmux server ends. apply starts it in the options render mode.
+.TP
+.BI doctor " [folder]"
+Print one row per dependency: tmux, the popup, git, gh, glab, lazygit, ssh, whether the folder is a repository and its provider, the settings, the keys, gum and the core tools.
+A settings row names any setting whose value it does not know.
+Exits 1 only when a required tool is missing.
+.TP
+.B version
+Print the version, then the tmux version.
+.TP
+.B help
+Print the help page.
+.SH OPTIONS
+.TP
+.B \-\-json
+.B list
+prints one JSON object.
+.TP
+.BI \-\-theme " name"
+Colours of the terminal interface:
+.BR kodougu ,
+.BR catppuccin\-mocha ,
+.BR catppuccin\-latte ,
+.BR dracula ,
+.BR nord ,
+.BR gruvbox ,
+.B tokyo\-night
+or
+.BR mono .
+The default is
+.BR kodougu .
+.TP
+.BI \-\- setting " value"
+Any tmux option below, named with dashes, such as
+.B \-\-interval
+or
+.BR \-\-ci\-pass\-color .
+It also takes the form
+.IR \-\-setting = value ,
+and outranks the environment and the tmux option. Given to
+.BR apply ,
+it rides on the keys and on every status call.
+.SH ENVIRONMENT
+.TP
+.BI GIT_REVAMPED_ SETTING
+Any tmux option below in capitals, such as
+.BR GIT_REVAMPED_INTERVAL .
+It outranks the tmux option.
+.TP
+.B GIT_REVAMPED_THEME
+The theme when
+.B \-\-theme
+is not given.
+.TP
+.B GIT_REVAMPED_ACCENT
+A colour such as #CBA6F7 that replaces the accent of the theme.
+.TP
+.B KODOUGU_THEME
+The theme of every kodougu and tmux-revamped tool, when neither of the above is set.
+.TP
+.B KODOUGU_ACCENT
+The accent of every such tool, when the tool's own is unset.
+.TP
+.B NO_COLOR
+Turns colour off.
+.SH TMUX OPTIONS
+.TP
+.B @git_revamped_key_menu
+Prefix key of the branch menu, or off. The default is
+.BR M-v .
+.TP
+.B @git_revamped_key_lazygit
+Prefix key of lazygit, or off. The default is none.
+.TP
+.B @git_revamped_key_browse
+Prefix key of the browse action, or off. The default is none.
+.TP
+.B @git_revamped_render
+.B jobs
+or
+.BR options .
+The default is
+.BR jobs .
+.TP
+.B @git_revamped_interval
+Seconds a cached status stays fresh, and the tick of the daemon. The default is 5.
+.TP
+.B @git_revamped_max_branch
+Characters of the branch kept before it ends in three dots. The default is 25.
+.TP
+.B @git_revamped_untracked
+1 shows the untracked files. The default is 1.
+.TP
+.B @git_revamped_staged
+1 shows the staged files. The default is 0.
+.TP
+.B @git_revamped_conflict
+1 shows the files in conflict. The default is 1.
+.TP
+.B @git_revamped_state
+1 shows the rebase, merge, cherry-pick, revert, bisect or am in progress, with the step of a rebase or an am. The default is 1.
+.TP
+.B @git_revamped_stash
+1 shows the stashes. The default is 0.
+.TP
+.B @git_revamped_ahead_behind
+1 shows the commits ahead of and behind the upstream. The default is 0.
+.TP
+.B @git_revamped_upstream
+1 shows the upstream, or local when the branch has none. The default is 0.
+.TP
+.B @git_revamped_base_branch
+A branch, such as main, whose missing commits on HEAD are counted. The default is none.
+.TP
+.B @git_revamped_worktree
+1 flags a linked worktree. The default is 0.
+.TP
+.B @git_revamped_submodule
+1 shows the submodules whose checkout differs from the recorded commit. The default is 0.
+.TP
+.B @git_revamped_last_commit
+1 shows the age of the last commit in m, h or d. The default is 0.
+.TP
+.B @git_revamped_clean
+1 flags a tree with nothing to commit. The default is 0.
+.TP
+.B @git_revamped_autofetch
+1 runs git fetch \-\-prune \-\-tags in the background. The default is 0.
+.TP
+.B @git_revamped_autofetch_interval
+Minutes between two fetches of one folder. The default is 5.
+.TP
+.B @git_revamped_web
+1 adds the provider segment. The default is 0.
+.TP
+.B @git_revamped_web_interval
+Seconds the provider counts stay cached. The default is 300.
+.TP
+.B @git_revamped_web_zero
+0 hides a provider count of zero. The default is 1.
+.TP
+.B @git_revamped_ci
+0 drops the CI status. The default is 1.
+.TP
+.B @git_revamped_gh_accounts
+Space-separated owner=account pairs naming the gh account of a repository owner. The default is none.
+.TP
+.B @git_revamped_before
+Text placed before the status when it is not empty. The default is none.
+.TP
+.B @git_revamped_after
+Text placed after the status when it is not empty. The default is none.
+.TP
+.B @git_revamped_reset
+Style that closes every segment, or off for none. The default is #[default].
+.TP
+.B @git_revamped_icons
+.B ascii
+or
+.BR nerd .
+The default is
+.BR ascii .
+.TP
+.BI @git_revamped_ kind _color
+Style of a segment. A kind is changed, insertions, deletions, untracked, staged, conflict, state, stash, ahead, behind, commit, pr, review, issue, bug, upstream, noupstream, divergence, worktree, submodule or clean. The defaults are the ANSI colours yellow, green, red, blue, green, red, yellow, magenta, green, yellow, blue, cyan, magenta, blue, red, cyan, yellow, magenta, cyan, yellow and green.
+.TP
+.BI @git_revamped_ kind _icon
+Icon of a segment, or off for none. The default is the ASCII icon, or the Nerd Font glyph with the nerd set.
+.TP
+.B @git_revamped_branch_color
+Style of the branch. The default is none.
+.TP
+.B @git_revamped_branch_icon
+Icon of the branch, or off for none. The default is none.
+.TP
+.BI @git_revamped_ci_ status _color
+Style of the CI status. A status is pass, fail or pending. The defaults are green, red and yellow.
+.TP
+.BI @git_revamped_ci_ status _icon
+Icon of the CI status, or off for none. The default is CI.
+.TP
+.BI @git_revamped_ci_ status _label
+Word of the CI status, or off for none. The default is the status name.
+.TP
+.B @revamped_theme
+The theme of every tmux-revamped tool, when nothing else sets one. The default
+is
+.BR kodougu .
+.PP
+The cached status of a folder lives in
+.BI @git_revamped_status_ checksum
+with the time of its refresh and a lock, the provider counts in
+.BI @git_revamped_web_status_ checksum
+and the time of the last fetch in
+.BI @git_revamped_fetch_status_ checksum \fR.
+apply records the placeholders the status line uses in
+.BR @git_revamped_published ,
+the daemon writes each one to the pane option
+.BI @git_revamped_out_ name
+and keeps its process id in
+.BR @git_revamped_ticker_pid .
+.SH EXAMPLES
+.nf
+git-revamped status
+git-revamped show ~/src/app
+git-revamped \-\-icons nerd \-\-ahead\-behind 1 apply
+git-revamped list \-\-json
+.fi
+.SH EXIT STATUS
+0 on success, 1 on any failure.
+.SH SEE ALSO
+.BR tmux (1),
+.BR git (1),
+.BR gh (1),
+.BR glab (1),
+.BR lazygit (1),
+.BR gum (1)

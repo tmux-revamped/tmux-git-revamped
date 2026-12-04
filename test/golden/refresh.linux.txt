@@ -1,0 +1,3 @@
+$ git-revamped refresh
+Refreshed. The status of <path> is cached.
+exit 0

@@ -1,0 +1,3 @@
+$ git-revamped show
+main#[default] #[fg=yellow]~ 1#[default] #[fg=green]+ 2#[default] #[fg=red]- 1#[default] #[fg=blue]? 1#[default]
+exit 0

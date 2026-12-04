@@ -4,67 +4,64 @@
 
 <strong>アクティブなペインのgitブランチ、変更、プロバイダーの件数を、描画を止めずにtmuxのステータスバーに表示します。</strong>
 
-[English](README.md) | 日本語 | [简体中文](README.zh-Hans.md) | [繁體中文（香港）](README.zh-HK.md)
+[English](README.md) &nbsp;|&nbsp; 日本語 &nbsp;|&nbsp; [简体中文](README.zh-Hans.md) &nbsp;|&nbsp; [繁體中文（香港）](README.zh-HK.md)
 
-[![family](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-git-revamped/family.yml?branch=main&style=flat-square&label=family)](https://github.com/tmux-revamped/tmux-git-revamped/actions/workflows/family.yml)
-[![tests](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-git-revamped/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/tmux-revamped/tmux-git-revamped/actions/workflows/tests.yml)
+[![ci](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-git-revamped/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/tmux-revamped/tmux-git-revamped/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/tmux-revamped/tmux-git-revamped?style=flat-square&label=release)](https://github.com/tmux-revamped/tmux-git-revamped/releases/latest)
 [![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/tmux-revamped/tmux-git-revamped?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/tmux-revamped/tmux-git-revamped)
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-git-revamped?style=flat-square&label=license)](LICENSE)
 
 <p align="center">
-  <a href="#できること">できること</a> |
-  <a href="#動作要件">動作要件</a> |
-  <a href="#インストール">インストール</a> |
-  <a href="#使い方">使い方</a> |
-  <a href="#設定">設定</a> |
-  <a href="#キーバインド">キーバインド</a> |
-  <a href="#仕組み">仕組み</a> |
-  <a href="#開発">開発</a>
+  <a href="#クイックスタート"><strong>クイックスタート</strong></a> &nbsp;|&nbsp;
+  <a href="#使い方">使い方</a> &nbsp;|&nbsp;
+  <a href="#仕組み">仕組み</a> &nbsp;|&nbsp;
+  <a href="#画面">画面</a>
 </p>
 
 </div>
 
-プレースホルダーは**2**個、ブランチ名の後に続くセグメントは**21**個で、それぞれに色とアイコンのオプションがあります。キャッシュした値はすべてファイルではなくtmuxのオプションに保持します。
+<p align="center">
+  <img src="screens/hero.gif" alt="編集のあるリポジトリを表示し、ブランチメニューを開き、変更があるときの切り替えを断り、コンフリクト中のマージ、Nerd Font のアイコン、options 描画モードを見せる git-revamped" width="800">
+</p>
+
+```console
+$ git-revamped branch
+main#[default]
+$ git-revamped show
+main ~ 2 + 5 - 1 ? 3
+```
+
+プレースホルダー **2** 個、色とアイコンを個別に持つセグメント **21** 種、描画モード **2** つ、macOS と Linux、tmux **3.2** 以降。
 
 ---
 
-## できること
+## クイックスタート
 
-`#{git}`はアクティブなペインのリポジトリを表示します。ブランチに続いて、変更されたファイル数、追加行数と削除行数、未追跡ファイル数、マージの競合数、進行中のrebase、merge、cherry-pick、revert、bisect、amを表示します。既定のASCIIアイコンでは、変更のあるツリーは次のように表示されます。
+### 前提条件
 
-```text
-main ~ 2 + 7 - 1 ? 3
-```
+| ツール | バージョン | 用途 |
+|:---|:---|:---|
+| tmux | 3.2 以降 | ファミリーの下限、および lazygit のポップアップ |
+| git | `PATH` 上 | ステータスのすべてのセグメント |
+| gh、glab | 任意、ログイン済み | プロバイダーのセグメントと browse キー |
+| lazygit | 任意 | lazygit キー |
+| ssh | 任意 | リモートのホスト別名の解決 |
+| [Nerd Font](https://www.nerdfonts.com) | 任意 | `@git_revamped_icons nerd` |
+| gum | 任意 | `git-revamped` のメニュー、表、色。なくてもすべてのコマンドはプレーンテキストを出力します |
 
-オプトインのセグメントでは、ステージ済みファイル、スタッシュ、upstreamに対する先行と遅れのコミット数、upstreamの参照、ベースブランチより先行しているコミット数、リンクされたworktreeのフラグ、変更のあるサブモジュール、最後のコミットからの経過時間、クリーンなツリーのフラグ、そしてGitHubまたはGitLabのオープンなプルリクエスト、レビュー依頼、issue、バグ、CIの状態を追加できます。
+BSD、GNU、uutils、BusyBox のツールを使う Linux と macOS で動きます。読み取りはすべて `git` コマンドなので、プロバイダーのツールがなくてもプロバイダーのセグメントが空になるだけで、`git-revamped doctor` がそれを示します。
 
-リポジトリの外では、どちらのプレースホルダーも何も表示しません。detached HEADでは、`HEAD`の代わりに短いコミットハッシュと最も近いタグを表示します。
+### インストール
 
-## 動作要件
-
-| 要件 | バージョンまたは補足 |
-|:------------|:----------------|
-| tmux | 3.2以降 |
-| bash | 3.2以降。macOSの`/bin/bash`で動作します |
-| git | `PATH`上にあること |
-| `gh`または`glab`、任意 | ログイン済みであること。プロバイダーセグメントとbrowseアクションで使います |
-| lazygit、任意 | lazygitアクションで使います |
-| [Nerd Font](https://www.nerdfonts.com)、任意 | `@git_revamped_icons 'nerd'`で使います |
-
-CIは、Linux x86_64とarm64ではGNU coreutilsとuutils coreutilsで、macOSのApple SiliconとIntelではシステムのBSDツール、GNU coreutils、uutils coreutilsでテストスイートを実行します。
-
-## インストール
-
-[TPM](https://github.com/tmux-plugins/tpm)を使う場合は、`~/.tmux.conf`にプラグインを追加して`prefix + I`を押します。
+[TPM](https://github.com/tmux-plugins/tpm) を使う場合は、プラグインを `~/.tmux.conf` に追加して `prefix + I` を押します。
 
 ```tmux
 set -g @plugin 'tmux-revamped/tmux-git-revamped'
 ```
 
-TPMを使わない場合は、リポジトリをクローンし、`~/.tmux.conf`からエントリポイントを実行します。
+手動でインストールする場合は、リポジトリをクローンし、`~/.tmux.conf` からエントリーポイントを実行します。
 
-```sh
+```bash
 git clone https://github.com/tmux-revamped/tmux-git-revamped ~/.tmux/plugins/tmux-git-revamped
 ```
 
@@ -72,113 +69,95 @@ git clone https://github.com/tmux-revamped/tmux-git-revamped ~/.tmux/plugins/tmu
 run-shell ~/.tmux/plugins/tmux-git-revamped/git-revamped.tmux
 ```
 
-エントリポイントは`status-left`と`status-right`にあるプレースホルダーを置き換えるので、これらはプラグインの読み込み前に設定してください。
+`status-left` または `status-right` は、プラグインが読み込まれる前に設定します。プラグインは、読み込み時に一度だけ、そこにあるプレースホルダーを置き換えます。
+
+クローン内で `make install` を実行すると、`git-revamped` が `~/.local/bin` に、manページと補完が `~/.local/share` の下に置かれます。
+
+### 確認
+
+```bash
+~/.tmux/plugins/tmux-git-revamped/bin/git-revamped doctor
+```
 
 ## 使い方
 
-`status-left`または`status-right`にプレースホルダーを書きます。
+`#{git}` はアクティブなペインのリポジトリを表示します。ブランチに続けて、変更されたファイルの数、追加と削除の行数、未追跡ファイル、コンフリクトしたファイル、進行中のリベース、マージ、チェリーピック、リバート、bisect、am を並べます。ステータス行は tmux がすでに持っている値を出力し、バックグラウンドの更新が最新に保ちます。既定の ASCII アイコンでは、変更のあるツリーは次のように表示されます。
 
-```tmux
-set -g status-right '#{git} | %H:%M'
+```text
+main ~ 2 + 5 - 1 ? 3
 ```
 
+リポジトリの外では、どちらのプレースホルダーも何も表示しません。デタッチされた HEAD は、`HEAD` の代わりに短いコミットハッシュと最も近いタグを表示します。
+
 | プレースホルダー | 出力 |
-|:------------|:-------|
+|:---|:---|
 | `#{git}` | アクティブなペインのリポジトリの完全なステータス |
 | `#{git_branch}` | ブランチ名のみ |
 
-必要なセグメントを有効にします。
+ステータス行にプレースホルダーを置き、必要なセグメントを有効にします。
 
 ```tmux
+set -g status-right '#{git} | %H:%M'
 set -g @git_revamped_ahead_behind '1'
 set -g @git_revamped_stash '1'
 set -g @git_revamped_web '1'
 ```
 
-`doctor`サブコマンドは、バージョン、パスがリポジトリかどうか、`git`、`gh`、`glab`、`lazygit`のうち見つかったもの、検出したプロバイダー、tmuxがポップアップに対応しているかを表示します。
+### セグメント
 
-```sh
-~/.tmux/plugins/tmux-git-revamped/src/git.sh doctor "$PWD"
+ブランチの後ろに、各セグメントは件数、色、アイコンを持ちます。最初のグループは既定で有効、残りはオプトインです。
+
+| 種類 | 既定の色 | `ascii` アイコン | `nerd` グリフ | 表示内容 |
+|:---|:---|:---|:---|:---|
+| `changed` | yellow | `~` | `oct-diff_modified` | 変更されたがステージされていないファイル |
+| `insertions` | green | `+` | `oct-diff_added` | その追加行 |
+| `deletions` | red | `-` | `oct-diff_removed` | その削除行 |
+| `untracked` | blue | `?` | `md-file_question_outline` | 未追跡ファイル |
+| `conflict` | red | `!` | `oct-alert` | コンフリクトしたファイル |
+| `state` | yellow | none | `oct-git_merge` | 進行中のリベース、マージ、チェリーピック、リバート、bisect、am。リベースと am は `X/Y` のステップ付き |
+| `staged` | green | `S` | `md-check_all` | ステージ済みファイル。`@git_revamped_staged` で有効 |
+| `stash` | magenta | `$` | `md-archive` | stash の数。`@git_revamped_stash` で有効 |
+| `ahead` | green | `^` | `md-arrow_up` | アップストリームより進んでいるコミット。`@git_revamped_ahead_behind` で有効 |
+| `behind` | yellow | `v` | `md-arrow_down` | アップストリームより遅れているコミット。`@git_revamped_ahead_behind` で有効 |
+| `commit` | blue | `@` | `oct-history` | 最後のコミットの経過時間（`m`、`h`、`d`）。`@git_revamped_last_commit` で有効 |
+| `upstream` | cyan | `->` | `oct-git_compare` | アップストリームの ref。`@git_revamped_upstream` で有効 |
+| `noupstream` | yellow | `!` | `md-cloud_off_outline` | ブランチにアップストリームがないときの `local` |
+| `divergence` | magenta | `~>` | `md-source_fork` | `@git_revamped_base_branch` にない `HEAD` のコミット |
+| `worktree` | cyan | `wt` | `md-folder_multiple_outline` | リンクされたワークツリーのフラグ。`@git_revamped_worktree` で有効 |
+| `submodule` | yellow | `sub` | `oct-file_submodule` | チェックアウトが記録されたコミットと異なるサブモジュール。`@git_revamped_submodule` で有効 |
+| `clean` | green | `ok` | `md-check` | 変更も未追跡もないときのフラグ。`@git_revamped_clean` で有効 |
+| `pr` | cyan | `PR` | `oct-git_pull_request` | オープンなプルリクエスト。`@git_revamped_web` で有効 |
+| `review` | magenta | `R` | `oct-eye` | レビュー依頼。`@git_revamped_web` で有効 |
+| `issue` | blue | `I` | `oct-issue_opened` | 自分に割り当てられた Issue。`@git_revamped_web` で有効 |
+| `bug` | red | `B` | `fa-bug` | `bug` ラベルの付いた割り当て済み Issue。`@git_revamped_web` で有効 |
+
+### プロバイダーのセグメント
+
+`@git_revamped_web` を `1` にすると、ステータスに、オープンなプルリクエスト、レビュー依頼、自分に割り当てられた Issue、現在のブランチの CI ステータスが加わります。GitHub は `gh`、GitLab は `glab` を通し、コマンドはアクティブなペインのリポジトリの中で実行されます。GitHub では、`bug` ラベルの付いた割り当て済み Issue は独立したセグメントになり、Issue の件数から外れます。GitHub の一覧は最大 1000 件、GitLab の一覧は 100 件のページを最大 10 ページ読みます。
+
+プロバイダーは `remote.origin.url` から判定します。`git@github-work:tmux-revamped/tmux-git-revamped.git` のような SSH のホスト別名は `ssh -G` で解決します。GitHub のアカウントは、プロジェクトの `user.email` が GitHub の noreply アドレスならそのログイン名、次に、リポジトリの所有者に対する `@git_revamped_gh_accounts` の項目、最後に有効な `gh` アカウントの順で決まります。トークンは `gh auth token --user <account>` から取るので、どのアカウントも `gh` にログインしている必要があります。
+
+10 秒を超えるプロバイダーの呼び出しは止められ、直前の件数が画面に残ります。更新のたびにプロバイダーの API を呼ぶので、`@git_revamped_web_interval` がその頻度を決めます。
+
+### 描画モード
+
+既定では、各プレースホルダーはペインのフォルダーを渡す `#()` の呼び出しになり、tmux がステータスの再描画のたびに実行します。`@git_revamped_render` を `options` にすると、各プレースホルダーは `#{E:@git_revamped_out_status}` のようなオプションの読み取りになります。サーバーごとに 1 つのバックグラウンドプロセスが `@git_revamped_interval` 秒ごとにすべてのペインを巡回し、各ペインの値をペインオプションとして書くので、ペインを切り替えるとそのペインのリポジトリがすぐに表示されます。リポジトリの外のペインは最後の値を保ちます。
+
+```tmux
+set -g @git_revamped_render 'options'
 ```
 
-## 設定
+### スタイルとアイコン
 
-| オプション | 既定値 | 意味 |
-|:-------|:--------|:--------|
-| `@git_revamped_render` | 未設定 | `options`にすると、仕組みの節で説明するoptions描画モードに切り替わります |
-| `@git_revamped_interval` | `5` | キャッシュしたステータスが新しいとみなされる秒数。optionsモードのプロセスの周期でもあります |
-| `@git_revamped_max_branch` | `25` | ブランチ名を切り詰めて`...`で終える長さ |
-| `@git_revamped_untracked` | `1` | `0`で未追跡ファイル数を隠します |
-| `@git_revamped_staged` | `0` | `1`でステージ済みファイル数を表示します |
-| `@git_revamped_conflict` | `1` | `0`で競合数を隠します |
-| `@git_revamped_state` | `1` | `0`でrebase、merge、cherry-pick、revert、bisect、amのラベルを隠します。rebaseとamは手順を`X/Y`で表示します |
-| `@git_revamped_stash` | `0` | `1`でスタッシュ数を表示します |
-| `@git_revamped_ahead_behind` | `0` | `1`でupstreamに対する先行と遅れのコミット数を表示します |
-| `@git_revamped_autofetch` | `0` | `1`で`git fetch --prune --tags`をバックグラウンドで実行し、先行と遅れの数を最新に保ちます |
-| `@git_revamped_autofetch_interval` | `5` | 1つのリポジトリをバックグラウンドでfetchする間隔の分数 |
-| `@git_revamped_last_commit` | `0` | `1`で最後のコミットからの経過時間を`m`、`h`、`d`で表示します |
-| `@git_revamped_upstream` | `0` | `1`でupstreamの参照を表示し、upstreamがないブランチでは`local`を表示します |
-| `@git_revamped_base_branch` | 空 | `main`などのブランチ名。そのブランチにない`HEAD`上のコミット数を表示します |
-| `@git_revamped_worktree` | `0` | `1`でリンクされたworktreeにフラグを付けます |
-| `@git_revamped_submodule` | `0` | `1`で、チェックアウトが記録されたコミットと異なるサブモジュールの数を表示します |
-| `@git_revamped_clean` | `0` | `1`で、変更も未追跡ファイルもないときにフラグを表示します |
-| `@git_revamped_web` | `0` | `1`でプロバイダーセグメントを追加します |
-| `@git_revamped_web_interval` | `300` | プロバイダーセグメントをキャッシュする秒数 |
-| `@git_revamped_web_zero` | `1` | `0`で0件のプロバイダーの件数を隠します |
-| `@git_revamped_ci` | `1` | `0`でプロバイダーセグメントからCIの状態を外します |
-| `@git_revamped_gh_accounts` | 空 | リポジトリの所有者ごとに`gh`のアカウントを指定する、スペース区切りの`owner=account`の組 |
-| `@git_revamped_key_menu` | `M-v` | ブランチメニューのキー。`''`にすると何もバインドしません |
-| `@git_revamped_key_lazygit` | 未設定 | lazygitアクションのキー |
-| `@git_revamped_key_browse` | 未設定 | browseアクションのキー |
-| `@git_revamped_before` | 空 | ステータスが空でないときだけ、ステータスの前に置くフォーマット |
-| `@git_revamped_after` | 空 | ステータスが空でないときだけ、ステータスの後に置くフォーマット |
-| `@git_revamped_reset` | `#[default]` | 各セグメントを閉じるスタイル。単純な`#[fg=...]`にすると、`@git_revamped_before`で設定した背景を保てます |
-| `@git_revamped_icons` | `ascii` | 既定のアイコンセット。`ascii`または`nerd` |
+すべてのセグメントは `@git_revamped_<kind>_color` と `@git_revamped_<kind>_icon` を読み、ブランチは `@git_revamped_branch_color` と `@git_revamped_branch_icon` を読みます。後者はどちらも既定では空です。アイコンを `off` にすると値だけが表示され、アイコンだけで成り立つフラグを `off` にするとそのセグメントは省かれます。`@git_revamped_before` と `@git_revamped_after` は、ステータスが空でないときに全体を囲み、`@git_revamped_reset` はすべてのセグメントを閉じます。色は 16 の ANSI 名なので、ターミナルのテーマに従います。
 
-### セグメントのスタイル
+CI ステータスには専用のオプションがあります。`@git_revamped_ci_pass_color`、`@git_revamped_ci_fail_color`、`@git_revamped_ci_pending_color` の既定は緑、赤、黄です。`@git_revamped_ci_<status>_icon` の既定は `CI` または Nerd Font のグリフで、`@git_revamped_ci_<status>_label` の既定はステータス名です。`off` にするとどちらも省かれます。
 
-各セグメントは`@git_revamped_<kind>_color`と`@git_revamped_<kind>_icon`を読みます。アイコンのオプションを`''`にすると値だけを表示します。ブランチ名は`@git_revamped_branch_color`と`@git_revamped_branch_icon`を読み、どちらも既定では空です。
+tmux のオプションが空なら既定値を意味するので、アイコン、ラベル、リセットを隠す方法は `off` だけです。色なしでセグメントを表示するには、その色を `#[default]` にします。
 
-| 種類 | 既定の色 | `ascii`アイコン | `nerd`グリフ |
-|:-----|:--------------|:-------------|:-------------|
-| `branch` | なし | なし | なし |
-| `changed` | yellow | `~` | `oct-diff_modified` |
-| `insertions` | green | `+` | `oct-diff_added` |
-| `deletions` | red | `-` | `oct-diff_removed` |
-| `untracked` | blue | `?` | `md-file_question_outline` |
-| `staged` | green | `S` | `md-check_all` |
-| `conflict` | red | `!` | `oct-alert` |
-| `state` | yellow | なし | `oct-git_merge` |
-| `stash` | magenta | `$` | `md-archive` |
-| `ahead` | green | `^` | `md-arrow_up` |
-| `behind` | yellow | `v` | `md-arrow_down` |
-| `commit` | blue | `@` | `oct-history` |
-| `upstream` | cyan | `->` | `oct-git_compare` |
-| `noupstream` | yellow | `!` | `md-cloud_off_outline` |
-| `divergence` | magenta | `~>` | `md-source_fork` |
-| `worktree` | cyan | `wt` | `md-folder_multiple_outline` |
-| `submodule` | yellow | `sub` | `oct-file_submodule` |
-| `clean` | green | `ok` | `md-check` |
-| `pr` | cyan | `PR` | `oct-git_pull_request` |
-| `review` | magenta | `R` | `oct-eye` |
-| `issue` | blue | `I` | `oct-issue_opened` |
-| `bug` | red | `B` | `fa-bug` |
+### テーマの色
 
-worktreeとcleanのセグメントはフラグなので、アイコンだけを表示します。色はANSIの16色名なので、端末のテーマに従います。
-
-CIの状態には専用のオプションがあります。`@git_revamped_ci_pass_color`、`@git_revamped_ci_fail_color`、`@git_revamped_ci_pending_color`の既定値はgreen、red、yellowです。`@git_revamped_ci_<status>_icon`の既定値は`CI`で、Nerd Fontアイコンでは`md-check_circle`、`md-close_circle`、`md-clock_outline`です。`@git_revamped_ci_<status>_label`の既定値は状態名で、ラベルを空にするとアイコンだけを表示します。
-
-### プロバイダーセグメント
-
-`@git_revamped_web`を`1`にすると、オープンなプルリクエスト、レビュー依頼、自分に割り当てられたissue、現在のブランチのCIの状態がステータスに加わります。GitHubには`gh`、GitLabには`glab`を使い、コマンドはアクティブなペインのリポジトリ内で実行します。GitHubでは、`bug`ラベルの付いた割り当て済みissueは独立したセグメントになり、issueの件数からは除かれます。GitHubの一覧は最大1000件を要求し、GitLabの一覧は100件ずつ最大10ページを読みます。
-
-プロバイダーは`remote.origin.url`から判定します。`git@github-work:tmux-revamped/tmux-git-revamped.git`のようなSSHのホストエイリアスは`ssh -G`で解決します。GitHubのアカウントは、プロジェクトの`user.email`が`583231+octocat@users.noreply.github.com`のようなnoreplyアドレスならそのログイン名、次にリポジトリの所有者に対応する`@git_revamped_gh_accounts`のエントリ、最後に`gh`で有効なアカウントの順に決まります。トークンは`gh auth token --user <account>`から取得するので、すべてのアカウントが`gh`にログインしている必要があります。
-
-10秒を超えたプロバイダーの呼び出しは停止され、最後の値が表示されたまま残ります。更新のたびにプロバイダーのAPIを呼ぶので、その頻度は`@git_revamped_web_interval`で決まります。
-
-### テーマカラー
-
-リポジトリの外では消えるCatppuccinのピルは、ステータスの前後で開閉し、セグメントをまたいで背景を保ちます。
+リポジトリの外では消える Catppuccin のピルを、ステータスの前後に開閉し、セグメントをまたいで背景を保つ例です。
 
 ```tmux
 set -g @git_revamped_before "#[fg=#{@thm_peach}]#{@catppuccin_status_left_separator}#[fg=#{@thm_crust},bg=#{@thm_peach}]\U000f02a2 #{@catppuccin_status_middle_separator}#[fg=#{@thm_fg},bg=#{@thm_surface_0}] "
@@ -186,170 +165,284 @@ set -g @git_revamped_after '#[fg=#{@thm_surface_0}]#{@catppuccin_status_right_se
 set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ```
 
-正確な16進数の色を使うには、次のブロックのいずれかを`~/.tmux.conf`にコピーします。
+次のパレットは、色のグループをテーマに対応させます。各値はスタイルに入れます。たとえば `set -g @git_revamped_insertions_color '#[fg=#a6e3a1]'` のようにします。
 
-#### Catppuccin Mocha
+| テーマ | insertions、ahead | changed、behind | deletions、bug | untracked、commit、issue | pr | stash、review |
+|:---|:---|:---|:---|:---|:---|:---|
+| Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` | `#89b4fa` | `#94e2d5` | `#cba6f7` |
+| Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` | `#bd93f9` | `#8be9fd` | `#ff79c6` |
+| Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` | `#81a1c1` | `#88c0d0` | `#b48ead` |
+| Gruvbox Dark | `#b8bb26` | `#fabd2f` | `#fb4934` | `#83a598` | `#8ec07c` | `#d3869b` |
+| Tokyo Night | `#9ece6a` | `#e0af68` | `#f7768e` | `#7aa2f7` | `#7dcfff` | `#bb9af7` |
+| Solarized Dark | `#859900` | `#b58900` | `#dc322f` | `#268bd2` | `#2aa198` | `#d33682` |
 
-```tmux
-set -g @git_revamped_insertions_color '#[fg=#a6e3a1]'
-set -g @git_revamped_ahead_color '#[fg=#a6e3a1]'
-set -g @git_revamped_changed_color '#[fg=#f9e2af]'
-set -g @git_revamped_behind_color '#[fg=#f9e2af]'
-set -g @git_revamped_deletions_color '#[fg=#f38ba8]'
-set -g @git_revamped_bug_color '#[fg=#f38ba8]'
-set -g @git_revamped_untracked_color '#[fg=#89b4fa]'
-set -g @git_revamped_commit_color '#[fg=#89b4fa]'
-set -g @git_revamped_issue_color '#[fg=#89b4fa]'
-set -g @git_revamped_pr_color '#[fg=#94e2d5]'
-set -g @git_revamped_stash_color '#[fg=#cba6f7]'
-set -g @git_revamped_review_color '#[fg=#cba6f7]'
-```
+### コマンド
 
-#### Dracula
+| コマンド | 内容 |
+|:---|:---|
+| `git-revamped apply` | キーを割り当て、プレースホルダーを今すぐ埋めます。tmux がプラグインを読み込むときにエントリーポイントが実行します |
+| `git-revamped list` | `apply` が送るすべてのコマンドを表示し、何も変更しません。`--json` は 1 つのオブジェクトを出力します |
+| `git-revamped status [DIR]` | フォルダー（既定は現在のフォルダー）のキャッシュ済みステータスを表示し、キャッシュが古ければ更新を始めます。ステータス行が実行します |
+| `git-revamped branch [DIR]` | フォルダーのブランチを表示します。`#{git_branch}` プレースホルダーが実行します |
+| `git-revamped show [DIR]` | フォルダーを今すぐ読み、ステータスを表示します。端末では tmux のスタイルを除きます |
+| `git-revamped refresh [DIR]` | フォルダーを今すぐ読み、ステータスをキャッシュします |
+| `git-revamped menu [DIR]` | tmux でブランチメニューを開きます。メニューキーが実行します |
+| `git-revamped checkout DIR BRANCH` | フォルダーをブランチに切り替えます。メニューが実行します |
+| `git-revamped lazygit [DIR]` | フォルダーを起点に lazygit をポップアップで開きます。lazygit キーが実行します |
+| `git-revamped browse [DIR]` | `gh browse` または `glab repo view --web` でリポジトリのページをブラウザーで開きます。browse キーが実行します |
+| `git-revamped daemon` | `options` 描画モード向けに、すべてのペインのステータスを毎回のティックで公開します。`apply` が起動します |
+| `git-revamped doctor [DIR]` | 依存関係ごとに 1 行：tmux、ポップアップ、git、gh、glab、lazygit、ssh、フォルダーとそのプロバイダー、設定、キー、gum、基本ツール |
+| `git-revamped version` | バージョン、続けて tmux のバージョン |
+| `git-revamped help` | ヘルプページ。`man git-revamped` が同じコマンドと設定を説明します |
+| `git-revamped` | ターミナルではメニュー |
 
-```tmux
-set -g @git_revamped_insertions_color '#[fg=#50fa7b]'
-set -g @git_revamped_ahead_color '#[fg=#50fa7b]'
-set -g @git_revamped_changed_color '#[fg=#f1fa8c]'
-set -g @git_revamped_behind_color '#[fg=#f1fa8c]'
-set -g @git_revamped_deletions_color '#[fg=#ff5555]'
-set -g @git_revamped_bug_color '#[fg=#ff5555]'
-set -g @git_revamped_untracked_color '#[fg=#bd93f9]'
-set -g @git_revamped_commit_color '#[fg=#bd93f9]'
-set -g @git_revamped_issue_color '#[fg=#bd93f9]'
-set -g @git_revamped_pr_color '#[fg=#8be9fd]'
-set -g @git_revamped_stash_color '#[fg=#ff79c6]'
-set -g @git_revamped_review_color '#[fg=#ff79c6]'
-```
+## 設定
 
-#### Nord
+すべてのオプションは、`--interval 2` のようなダッシュ付きのコマンドオプションとしても、`GIT_REVAMPED_INTERVAL` のような環境変数としても指定できます。優先順位は、コマンドライン、環境変数、tmux オプションの順です。空の tmux オプションは既定値を意味します。`doctor` は、プラグインが知らない値を持つ設定を示します。`apply` に渡した設定は、すべてのキーとすべてのステータス呼び出しに引き継がれます。
 
-```tmux
-set -g @git_revamped_insertions_color '#[fg=#a3be8c]'
-set -g @git_revamped_ahead_color '#[fg=#a3be8c]'
-set -g @git_revamped_changed_color '#[fg=#ebcb8b]'
-set -g @git_revamped_behind_color '#[fg=#ebcb8b]'
-set -g @git_revamped_deletions_color '#[fg=#bf616a]'
-set -g @git_revamped_bug_color '#[fg=#bf616a]'
-set -g @git_revamped_untracked_color '#[fg=#81a1c1]'
-set -g @git_revamped_commit_color '#[fg=#81a1c1]'
-set -g @git_revamped_issue_color '#[fg=#81a1c1]'
-set -g @git_revamped_pr_color '#[fg=#88c0d0]'
-set -g @git_revamped_stash_color '#[fg=#b48ead]'
-set -g @git_revamped_review_color '#[fg=#b48ead]'
-```
+### ステータス
 
-#### Gruvbox Dark
+| オプション | 既定値 | 意味 |
+|:---|:---|:---|
+| `@git_revamped_render` | `jobs` | jobs または options。`options` は上で説明した描画モードに切り替えます |
+| `@git_revamped_interval` | `5` | キャッシュ済みステータスが新鮮でいる秒数、および options モードのプロセスのティック |
+| `@git_revamped_max_branch` | `25` | `...` で終わる前に残すブランチの文字数 |
+| `@git_revamped_untracked` | `1` | `0` で未追跡の件数を隠します |
+| `@git_revamped_staged` | `0` | `1` でステージ済みの件数を表示します |
+| `@git_revamped_conflict` | `1` | `0` でコンフリクトの件数を隠します |
+| `@git_revamped_state` | `1` | `0` でリベース、マージ、チェリーピック、リバート、bisect、am のラベルを隠します。リベースと am は `X/Y` のステップを表示します |
+| `@git_revamped_stash` | `0` | `1` で stash の件数を表示します |
+| `@git_revamped_ahead_behind` | `0` | `1` でアップストリームより進んだ、遅れたコミットを表示します |
+| `@git_revamped_upstream` | `0` | `1` でアップストリームの ref を表示し、なければ `local` を表示します |
+| `@git_revamped_base_branch` | empty | `main` のようなブランチ。そこにない `HEAD` のコミットを表示します |
+| `@git_revamped_worktree` | `0` | `1` でリンクされたワークツリーにフラグを付けます |
+| `@git_revamped_submodule` | `0` | `1` でチェックアウトが記録されたコミットと異なるサブモジュールの数を表示します |
+| `@git_revamped_last_commit` | `0` | `1` で最後のコミットの経過時間を `m`、`h`、`d` で表示します |
+| `@git_revamped_clean` | `0` | `1` で変更も未追跡もないときにフラグを表示します |
+| `@git_revamped_autofetch` | `0` | `1` でバックグラウンドで `git fetch --prune --tags` を実行し、ahead と behind を最新に保ちます |
+| `@git_revamped_autofetch_interval` | `5` | 1 つのリポジトリのバックグラウンド fetch の間隔（分） |
 
-```tmux
-set -g @git_revamped_insertions_color '#[fg=#b8bb26]'
-set -g @git_revamped_ahead_color '#[fg=#b8bb26]'
-set -g @git_revamped_changed_color '#[fg=#fabd2f]'
-set -g @git_revamped_behind_color '#[fg=#fabd2f]'
-set -g @git_revamped_deletions_color '#[fg=#fb4934]'
-set -g @git_revamped_bug_color '#[fg=#fb4934]'
-set -g @git_revamped_untracked_color '#[fg=#83a598]'
-set -g @git_revamped_commit_color '#[fg=#83a598]'
-set -g @git_revamped_issue_color '#[fg=#83a598]'
-set -g @git_revamped_pr_color '#[fg=#8ec07c]'
-set -g @git_revamped_stash_color '#[fg=#d3869b]'
-set -g @git_revamped_review_color '#[fg=#d3869b]'
-```
+### プロバイダー
 
-#### Tokyo Night
+| オプション | 既定値 | 意味 |
+|:---|:---|:---|
+| `@git_revamped_web` | `0` | `1` でプロバイダーのセグメントを加えます |
+| `@git_revamped_web_interval` | `300` | プロバイダーのセグメントがキャッシュされる秒数 |
+| `@git_revamped_web_zero` | `1` | `0` でゼロのプロバイダー件数を隠します |
+| `@git_revamped_ci` | `1` | `0` でプロバイダーのセグメントから CI ステータスを外します |
+| `@git_revamped_gh_accounts` | empty | リポジトリの所有者に使う `gh` アカウントを示す、空白区切りの `owner=account` の組 |
 
-```tmux
-set -g @git_revamped_insertions_color '#[fg=#9ece6a]'
-set -g @git_revamped_ahead_color '#[fg=#9ece6a]'
-set -g @git_revamped_changed_color '#[fg=#e0af68]'
-set -g @git_revamped_behind_color '#[fg=#e0af68]'
-set -g @git_revamped_deletions_color '#[fg=#f7768e]'
-set -g @git_revamped_bug_color '#[fg=#f7768e]'
-set -g @git_revamped_untracked_color '#[fg=#7aa2f7]'
-set -g @git_revamped_commit_color '#[fg=#7aa2f7]'
-set -g @git_revamped_issue_color '#[fg=#7aa2f7]'
-set -g @git_revamped_pr_color '#[fg=#7dcfff]'
-set -g @git_revamped_stash_color '#[fg=#bb9af7]'
-set -g @git_revamped_review_color '#[fg=#bb9af7]'
-```
+### キー
 
-#### Solarized Dark
+| オプション | 既定値 | 意味 |
+|:---|:---|:---|
+| `@git_revamped_key_menu` | `M-v` | ブランチメニューのキー。`off` で何も割り当てません |
+| `@git_revamped_key_lazygit` | unset | lazygit アクションのキー。`off` で何も割り当てません |
+| `@git_revamped_key_browse` | unset | browse アクションのキー。`off` で何も割り当てません |
 
-```tmux
-set -g @git_revamped_insertions_color '#[fg=#859900]'
-set -g @git_revamped_ahead_color '#[fg=#859900]'
-set -g @git_revamped_changed_color '#[fg=#b58900]'
-set -g @git_revamped_behind_color '#[fg=#b58900]'
-set -g @git_revamped_deletions_color '#[fg=#dc322f]'
-set -g @git_revamped_bug_color '#[fg=#dc322f]'
-set -g @git_revamped_untracked_color '#[fg=#268bd2]'
-set -g @git_revamped_commit_color '#[fg=#268bd2]'
-set -g @git_revamped_issue_color '#[fg=#268bd2]'
-set -g @git_revamped_pr_color '#[fg=#2aa198]'
-set -g @git_revamped_stash_color '#[fg=#d33682]'
-set -g @git_revamped_review_color '#[fg=#d33682]'
-```
+### 見た目
+
+| オプション | 既定値 | 意味 |
+|:---|:---|:---|
+| `@git_revamped_before` | empty | ステータスが空でないときだけ、ステータスの前に置く書式 |
+| `@git_revamped_after` | empty | ステータスが空でないときだけ、ステータスの後ろに置く書式 |
+| `@git_revamped_reset` | `#[default]` | すべてのセグメントを閉じるスタイル。`off` は何も閉じず、`#[fg=...]` だけにすると `@git_revamped_before` が設定した背景が残ります |
+| `@git_revamped_icons` | `ascii` | 既定のアイコンセット：`ascii` または `nerd` |
 
 ### 内部状態
 
-これらのオプションはプラグインが管理します。設定しないでください。
+プラグインがこれらのオプションを自分で書きます。設定しないでください。
 
-| オプション | 保持する内容 |
-|:-------|:------|
-| `@git_revamped_published` | ステータスラインが使うメトリクスのスペース区切りの一覧。読み込み時に書き込まれ、options描画モードはこれらだけを公開します |
-| `@git_revamped_out_status`、`@git_revamped_out_branch` | options描画モードで、各ペインの描画済みの値を保持するペインオプション |
-| `@git_revamped_ticker_pid` | optionsモードのバックグラウンドプロセスのプロセスID。既定のモードでは読み込み時に消去され、古いプロセスが終了します |
-| `@git_revamped_option_names` | バックグラウンドプロセスが周期ごとに1回の呼び出しで読むオプション名 |
-| `@git_revamped_status_*`、`@git_revamped_web_status_*`、`@git_revamped_fetch_status_*` | リポジトリごとにキャッシュしたステータス、プロバイダーセグメント、最後のfetch時刻。パスのチェックサムをキーとし、`_ts`と`_lock`を伴います |
+| オプション | 内容 |
+|:---|:---|
+| `@git_revamped_published` | ステータス行が使うプレースホルダー。options 描画モードがそれだけを公開するように、読み込み時に記録されます |
+| `@git_revamped_out_status`, `@git_revamped_out_branch` | options 描画モードで、各ペインの描画済みの値を保持するペインオプション |
+| `@git_revamped_ticker_pid` | options モードのバックグラウンドプロセスのプロセス ID |
+| `@git_revamped_option_names` | バックグラウンドプロセスがティックごとに 1 回の呼び出しで読むオプション名 |
+| `@git_revamped_status_*`, `@git_revamped_web_status_*`, `@git_revamped_fetch_status_*` | リポジトリごとのキャッシュ済みステータス、プロバイダーの件数、最後の fetch の時刻。パスのチェックサムをキーにし、`_ts` と `_lock` が付きます |
 
 ## キーバインド
 
-| キー | アクション | 既定 |
-|:----|:-------|:--------|
-| `prefix + M-v` | ブランチメニュー。ローカルブランチを一覧し、選んだブランチをチェックアウトします。作業ツリーに変更があるときは実行しません | バインド済み |
-| `@git_revamped_key_lazygit` | ペインのディレクトリを起点に、90%のポップアップでlazygitを開きます | 未バインド |
-| `@git_revamped_key_browse` | `gh browse`または`glab repo view --web`でリポジトリをブラウザーで開きます | 未バインド |
+| キー | 動作 | 既定 |
+|:---|:---|:---|
+| `prefix + M-v` | ブランチメニュー：ローカルブランチを一覧し、選んだものをチェックアウトします。作業ツリーに変更があるときは断ります | 割り当て済み |
+| `@git_revamped_key_lazygit` | ペインのフォルダーを起点にした 90% のポップアップで lazygit | 未割り当て |
+| `@git_revamped_key_browse` | `gh browse` または `glab repo view --web` でリポジトリをブラウザーで開く | 未割り当て |
 
-`M-v`はファミリーのキー割り当てにおけるこのプラグインの枠で、`g`が使用済みのためversion controlから選ばれました。各アクションは、ペインがリポジトリ内にあり、必要なツールがインストールされているときだけ実行されます。そうでない場合、または`gh`や`glab`がページを開けない場合、キーはその理由をtmuxのメッセージで伝えます。
+`M-v` はファミリーのキー割り当てにおけるこのプラグインの枠で、`g` が使われているためバージョン管理にちなんで選びました。`@git_revamped_key_menu` で別のキーを指定でき、`off` を指定すると何も割り当てません。ほかのものがすでに既定のキーを使っている場合は、そのキーに手を触れず、`git-revamped doctor` がそれを示します。各アクションは、ペインがリポジトリの中にあり、必要なツールがインストールされているときだけ動きます。そうでなければ、`gh` や `glab` がページを開けないときと同じように、キーが tmux のメッセージで理由を伝えます。
 
 ```tmux
-set -g @git_revamped_key_lazygit 'g'
-set -g @git_revamped_key_browse 'o'
+set -g @git_revamped_key_lazygit 'G'
+set -g @git_revamped_key_browse 'B'
 ```
+
+<a id="仕組み"></a>
 
 ## 仕組み
 
-```mermaid
-graph LR
-    A[ステータスライン] --> B{描画モード}
-    B -->|既定| C["ペインのパスごとの #() ジョブ"]
-    B -->|options| D[1 つのバックグラウンドプロセス]
-    C --> E[tmux オプションのキャッシュ]
-    E --> F[切り離された更新]
-    D --> G[ペインごとのペインオプション]
-    F --> H[git status と diff]
-    D --> H
-```
+[`git-revamped.tmux`](git-revamped.tmux) は、tmux がプラグインを読み込むときに一度だけ実行されます。`status-left` と `status-right` が使うプレースホルダーを `@git_revamped_published` に記録し、それぞれをペインのフォルダーを渡した [`bin/git-revamped`](bin/git-revamped) の呼び出しに置き換えます。`options` モードではオプションの読み取りに置き換え、バックグラウンドプロセスを起動します。
 
-エントリポイントの[`git-revamped.tmux`](git-revamped.tmux)は、`status-left`と`status-right`の各プレースホルダーを置き換えます。
+既定のモードでは、各呼び出しがそのフォルダーのキャッシュをすぐに出力します。キャッシュが `@git_revamped_interval` より古いと、呼び出しはバックグラウンドで更新を始めてロックを取るので、1 つのフォルダーの更新は同時に 1 つしか走りません。更新は `git status -b --porcelain` を 1 回読み、numstat、stash の一覧、サブモジュールの状態、最後のコミットの時刻、ベースとの距離は、有効なセグメントの分だけ読みます。どれも `--no-optional-locks` 付きです。キャッシュはフォルダーのチェックサムをキーにした tmux オプションに置かれるので、描画が待たされることはありません。tmux は新しいパスごとに新しいジョブを始めるため、フォアグラウンドのプログラムが別のディレクトリで動いているときは、そのジョブが終わるまでセグメントは空になります。
 
-既定のモードでは、プレースホルダーは`#{q:pane_current_path}`を渡して[`src/git.sh`](src/git.sh)を呼ぶ`#()`になります。この呼び出しは、そのパスのキャッシュ済みの値をすぐに出力します。値が`@git_revamped_interval`より古ければ、切り離された更新を開始し、`git status`、`git diff --numstat`などの読み取りをすべて`--no-optional-locks`付きで実行します。ロック用のオプションにより、同じリポジトリの更新が同時に2つ走ることはありません。tmuxは新しいパスごとに新しいジョブを開始するため、前面のプログラムが別のディレクトリで動いていると、そのジョブが終わるまでセグメントは空になります。
+プロバイダーのセグメントは、ステータスとは別にキャッシュされます。`gh` と `glab` の呼び出しは、それぞれバックグラウンドで実行され、出力は一時ファイルに入り、10 秒後にヘルパーが終了させます。ブランチ、タグ、アップストリームの名前は、ステータス行に届く前に `#` がすべて二重になるので、`fix/#(cmd)` のような名前もそのまま表示されます。読み取り、セグメント、キャッシュは [`lib/git.sh`](lib/git.sh) に、設定の表は [`lib/state.sh`](lib/state.sh) にあります。
 
-`@git_revamped_render`を`options`にすると、プレースホルダーは`#{E:@git_revamped_out_status}`または`#{E:@git_revamped_out_branch}`になります。サーバーごとに1つのバックグラウンドプロセスが`@git_revamped_interval`秒ごとにすべてのペインを巡回し、各ペインの値をペインオプションとして書き込むので、ペインを切り替えるとそのペインのリポジトリがすぐに表示されます。リポジトリの外にあるペインは最後の値を保ちます。このプロセスはサーバーが停止すると現在の周期の後に終了し、設定を再読み込みすると置き換わります。
+<a id="画面"></a>
 
-ブランチ名、タグ名、upstreamの名前は、ステータスラインに届く前にすべての`#`を二重にするので、`fix/#(cmd)`のような名前もそのまま表示されます。
+## 画面
+
+<details>
+<summary>すべての画面。実際の tmux の中で <code>make screens</code> で録画し、各キーをステータス行に表示しています</summary>
+<br>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="screens/status.png" alt="git-revamped: 編集、アップストリーム、stash を持つリポジトリのステータス行"><br><sub>編集、アップストリーム、stash を持つリポジトリのステータス行, 録画元 <code>hero.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/menu.png" alt="git-revamped: prefix M-v でブランチを一覧し、Enter でチェックアウトします"><br><sub>prefix M-v でブランチを一覧し、Enter でチェックアウトします, 録画元 <code>hero.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/dirty.png" alt="git-revamped: 作業ツリーに変更があると prefix M-v は切り替えを断ります"><br><sub>作業ツリーに変更があると prefix M-v は切り替えを断ります, 録画元 <code>hero.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/state.png" alt="git-revamped: コンフリクト中のマージと、コンフリクトしたファイル"><br><sub>コンフリクト中のマージと、コンフリクトしたファイル, 録画元 <code>hero.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/icons.png" alt="git-revamped: @git_revamped_icons を nerd にしたとき"><br><sub><code>@git_revamped_icons</code> を <code>nerd</code> にしたとき, 録画元 <code>hero.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/options.png" alt="git-revamped: @git_revamped_render を options にしたとき"><br><sub><code>@git_revamped_render</code> を <code>options</code> にしたとき, 録画元 <code>hero.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/staged.png" alt="git-revamped: @git_revamped_staged を 1 にしたとき"><br><sub><code>@git_revamped_staged</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/stash.png" alt="git-revamped: @git_revamped_stash を 1 にしたとき"><br><sub><code>@git_revamped_stash</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/ahead-behind.png" alt="git-revamped: @git_revamped_ahead_behind を 1 にしたとき"><br><sub><code>@git_revamped_ahead_behind</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/upstream.png" alt="git-revamped: @git_revamped_upstream を 1 にしたとき"><br><sub><code>@git_revamped_upstream</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/last-commit.png" alt="git-revamped: @git_revamped_last_commit を 1 にしたとき"><br><sub><code>@git_revamped_last_commit</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/untracked-off.png" alt="git-revamped: @git_revamped_untracked を 0 にしたとき"><br><sub><code>@git_revamped_untracked</code> を <code>0</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/merge.png" alt="git-revamped: 進行中のマージとその状態"><br><sub>進行中のマージとその状態, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/conflict-off.png" alt="git-revamped: @git_revamped_conflict を 0 にしたとき"><br><sub><code>@git_revamped_conflict</code> を <code>0</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/rebase.png" alt="git-revamped: 進行中のリベースとそのステップ"><br><sub>進行中のリベースとそのステップ, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/detached.png" alt="git-revamped: デタッチされた HEAD は短いハッシュと最も近いタグを表示します"><br><sub>デタッチされた HEAD は短いハッシュと最も近いタグを表示します, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/worktree.png" alt="git-revamped: @git_revamped_worktree を 1 にしたとき"><br><sub><code>@git_revamped_worktree</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/submodule.png" alt="git-revamped: @git_revamped_submodule を 1 にしたとき"><br><sub><code>@git_revamped_submodule</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/base.png" alt="git-revamped: @git_revamped_base_branch を origin/main にしたとき"><br><sub><code>@git_revamped_base_branch</code> を <code>origin/main</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/clean.png" alt="git-revamped: @git_revamped_clean を 1 にしたとき"><br><sub><code>@git_revamped_clean</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/max-branch.png" alt="git-revamped: @git_revamped_max_branch を 12 にしたとき"><br><sub><code>@git_revamped_max_branch</code> を <code>12</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/escape.png" alt="git-revamped: ブランチ名の # はそのまま表示されます"><br><sub>ブランチ名の # はそのまま表示されます, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/branch-style.png" alt="git-revamped: @git_revamped_branch_color と @git_revamped_branch_icon"><br><sub><code>@git_revamped_branch_color</code> と <code>@git_revamped_branch_icon</code>, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/colors.png" alt="git-revamped: 編集ファイルと追加行に専用の色とアイコン"><br><sub>編集ファイルと追加行に専用の色とアイコン, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/off.png" alt="git-revamped: @git_revamped_untracked_icon を off にしたとき"><br><sub><code>@git_revamped_untracked_icon</code> を <code>off</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/wrap.png" alt="git-revamped: @git_revamped_before、@git_revamped_after、@git_revamped_reset"><br><sub><code>@git_revamped_before</code>、<code>@git_revamped_after</code>、<code>@git_revamped_reset</code>, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/branch-only.png" alt="git-revamped: #{git_branch} はブランチだけを表示します"><br><sub><code>#{git_branch}</code> はブランチだけを表示します, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/web.png" alt="git-revamped: @git_revamped_web を 1 にしたとき"><br><sub><code>@git_revamped_web</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/web-zero.png" alt="git-revamped: @git_revamped_web_zero を 0 にしたとき"><br><sub><code>@git_revamped_web_zero</code> を <code>0</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/ci-fail.png" alt="git-revamped: チェックが失敗したときの CI ステータス"><br><sub>チェックが失敗したときの CI ステータス, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/ci-pending.png" alt="git-revamped: チェックが保留中の CI ステータス"><br><sub>チェックが保留中の CI ステータス, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/ci-style.png" alt="git-revamped: CI ステータスの専用の色と、off にした語"><br><sub>CI ステータスの専用の色と、off にした語, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/ci-off.png" alt="git-revamped: @git_revamped_ci を 0 にしたとき"><br><sub><code>@git_revamped_ci</code> を <code>0</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/gh-accounts.png" alt="git-revamped: @git_revamped_gh_accounts を tmux-revamped=work にしたとき"><br><sub><code>@git_revamped_gh_accounts</code> を <code>tmux-revamped=work</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/gitlab.png" alt="git-revamped: glab による GitLab のマージリクエスト、レビュー、Issue、パイプライン"><br><sub>glab による GitLab のマージリクエスト、レビュー、Issue、パイプライン, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/outside.png" alt="git-revamped: リポジトリの外で prefix M-v を押すと、その旨を表示します"><br><sub>リポジトリの外で prefix M-v を押すと、その旨を表示します, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/lazygit.png" alt="git-revamped: prefix G はフォルダを起点に lazygit をポップアップで開きます"><br><sub>prefix G はフォルダを起点に lazygit をポップアップで開きます, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/browse.png" alt="git-revamped: prefix B は gh でリポジトリのページを開きます"><br><sub>prefix B は gh でリポジトリのページを開きます, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/browse-error.png" alt="git-revamped: gh が失敗すると prefix B はその旨を表示します"><br><sub>gh が失敗すると prefix B はその旨を表示します, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/autofetch.png" alt="git-revamped: @git_revamped_autofetch を 1 にしたとき"><br><sub><code>@git_revamped_autofetch</code> を <code>1</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/custom-key.png" alt="git-revamped: @git_revamped_key_menu を b にしたとき"><br><sub><code>@git_revamped_key_menu</code> を <code>b</code> にしたとき, 録画元 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/status-command.png" alt="git-revamped: status and branch"><br><sub><code>status and branch</code>, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/show.png" alt="git-revamped: show"><br><sub><code>show</code>, 録画元 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/refresh.png" alt="git-revamped: refresh"><br><sub><code>refresh</code>, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/list.png" alt="git-revamped: list"><br><sub><code>list</code>, 録画元 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/json.png" alt="git-revamped: list --json"><br><sub><code>list --json</code>, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/doctor.png" alt="git-revamped: doctor"><br><sub><code>doctor</code>, 録画元 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/menu-start.png" alt="git-revamped: メニュー"><br><sub>メニュー, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/menu-show.png" alt="git-revamped: メニューから見るフォルダのステータス"><br><sub>メニューから見るフォルダのステータス, 録画元 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/accent.png" alt="git-revamped: GIT_REVAMPED_ACCENT"><br><sub><code>GIT_REVAMPED_ACCENT</code>, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/plain-menu.png" alt="git-revamped: gum なしのメニュー"><br><sub>gum なしのメニュー, 録画元 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/plain-doctor.png" alt="git-revamped: gum なしのメニューからの doctor"><br><sub>gum なしのメニューからの doctor, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/version.png" alt="git-revamped: バージョン"><br><sub>バージョン, 録画元 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/error.png" alt="git-revamped: 未知のコマンド"><br><sub>未知のコマンド, 録画元 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/themes.png" alt="git-revamped: 6 つのテーマのヘッダー"><br><sub>6 つのテーマのヘッダー, 録画元 <code>themes.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/help.png" alt="git-revamped: ヘルプページ"><br><sub>ヘルプページ, 録画元 <code>help.tape</code></sub></td>
+</tr>
+</table>
+
+録画は、本物のプラグインと tmux を、リモートがこのリポジトリ自身のアドレスであるデモ用リポジトリで動かしています。`gh`、`glab`、`lazygit` は小さなスクリプトで代用しているので、プロバイダーの件数と lazygit の画面はそのスクリプトのものです。
+
+</details>
+
+## 移植性
+
+プラグインは POSIX `sh` です。CI は下の各行ですべてのスイートを実行します。
+
+| シェル | 状態 |
+|:---|:---|
+| `dash`、macOS の `/bin/sh` | 対応 |
+| `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
+
+| システム | 状態 |
+|:---|:---|
+| macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で |
+| Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で |
 
 ## 開発
 
-| コマンド | 実行する内容 |
-|:--------|:-------------|
-| `make test` | [`test/`](test)以下のbatsスイート |
-| `make lint` | すべてのシェルファイルに対するwarningレベルのshellcheck |
-| `make coverage` | Linuxでのkcovによる行カバレッジ。95%を下回ると失敗します |
+| コマンド | 実行内容 |
+|:---|:---|
+| `make fmt` | すべてのスクリプトに shfmt `-i 2` |
+| `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
+| `make test` | システムの `sh` で bats のスイート |
+| `make test-all` | インストール済みのすべてのシェルでスイート。macOS では bash と zsh の両方のビルド |
+| `make test-linux` | Ubuntu のコンテナでスイート |
+| `make coverage` | この Mac と Ubuntu のコンテナで bashcov を実行し、合算して 100 パーセントで判定します |
+| `make screens` | 上の画面を、本物のプラグインから tmux の中で VHS で録画します。macOS で実行します |
+| `make install` | コマンド、manページ、補完を `PREFIX` の下に置きます |
 
 macOS では、`brew bundle` を実行すると、これらのターゲットが使うツールがすべて [`Brewfile`](Brewfile) からインストールされます。
 
-[`src/lib/git/git.sh`](src/lib/git/git.sh)のパーサーと[`src/lib/git/render.sh`](src/lib/git/render.sh)のレンダラーは、gitの出力を受け取る純粋関数です。git、`gh`、`glab`の呼び出しは小さなラッパーの裏にあるので、ほとんどのテストはリポジトリもネットワークも必要としません。
+コミットは Conventional Commits の形式に従い、そのまま `main` に入ります。`main` で `ci` が成功すると、`release.yml` が semantic-release を実行します。前回のタグ以降に `feat` か `fix` があればリリースを公開し、バージョン定数を更新し、変更内容を [`CHANGELOG.md`](CHANGELOG.md) に追加します。
 
 ## ライセンス
 

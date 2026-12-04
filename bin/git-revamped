@@ -1,0 +1,471 @@
+#!/bin/sh
+[ -n "${ZSH_VERSION:-}" ] && emulate sh
+set -u
+
+git_revamped_self="$0"
+case "${git_revamped_self}" in
+*/*) ;;
+*) git_revamped_self="$(command -v -- "${git_revamped_self}")" || exit ;;
+esac
+git_revamped_lib="$(cd "${git_revamped_self%/*}/../lib" && pwd)" || exit 1
+
+for git_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(GIT_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+  case "${git_revamped_inherited}" in
+  REVAMPED_TEST_*) continue ;;
+  *) unset "${git_revamped_inherited}" ;;
+  esac
+done
+
+REVAMPED_LIB="${git_revamped_lib}"
+# shellcheck source=SCRIPTDIR/../lib/core.sh
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/git.sh
+. "${REVAMPED_LIB}/git.sh" || exit
+
+git_revamped_interface() {
+  REVAMPED_UI_NAME=git-revamped REVAMPED_UI_VERSION="${GIT_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="the repository in the status bar"
+  if [ -n "${GIT_REVAMPED_ACCENT:-}" ]; then
+    REVAMPED_UI_ACCENT_CHOICE="${GIT_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=GIT_REVAMPED_ACCENT
+  fi
+  # shellcheck source=SCRIPTDIR/../lib/cli.sh
+  . "${REVAMPED_LIB}/cli.sh" || return
+  # shellcheck source=SCRIPTDIR/../lib/doctor.sh
+  . "${REVAMPED_LIB}/doctor.sh"
+}
+
+git_revamped_usage() {
+  git_revamped_interface || return
+  revamped_cli_usage_error "$1"
+}
+
+git_revamped_bad() {
+  git_revamped_interface || return
+  revamped_cli_die "$1"
+}
+
+git_revamped_help() {
+  revamped_cli_help_page <<'HELP'
+git-revamped - the branch, changes and provider counts in the status bar
+
+usage:
+  git-revamped apply          bind the keys and fill the placeholders
+  git-revamped list           print what apply would send to tmux
+  git-revamped status [DIR]   print the status of a folder from the cache,
+                              and start a refresh when the cache is old
+  git-revamped branch [DIR]   print the branch of a folder
+  git-revamped show [DIR]     read a folder now and print its status
+  git-revamped refresh [DIR]  read a folder now and cache its status
+  git-revamped menu [DIR]     open the branch menu in tmux
+  git-revamped checkout DIR BRANCH
+                              switch a folder to a branch
+  git-revamped lazygit [DIR]  open lazygit in tmux
+  git-revamped browse [DIR]   open the repository page in the browser
+  git-revamped daemon         publish the status of every pane on every
+                              tick, for the options render mode
+  git-revamped doctor [DIR]   check this machine
+  git-revamped version        print the version
+  git-revamped help           print this page
+
+DIR is the current folder when it is left out.
+
+keys:
+  --key-menu KEY              the prefix key for the branch menu, or off
+  --key-lazygit KEY           the prefix key for lazygit, default none
+  --key-browse KEY            the prefix key for the browse action, default
+                              none
+
+status:
+  --render MODE               jobs or options
+  --interval SECONDS          how long a cached status stays fresh
+  --max-branch COUNT          characters of the branch kept before it ends
+                              in three dots
+  --untracked 0|1             the count of untracked files
+  --staged 0|1                the count of staged files
+  --conflict 0|1              the count of files in conflict
+  --state 0|1                 the rebase, merge, cherry-pick, revert, bisect
+                              or am in progress
+  --stash 0|1                 the count of stashes
+  --ahead-behind 0|1          the commits ahead of and behind the upstream
+  --upstream 0|1              the upstream, or local when it has none
+  --base-branch BRANCH        the commits on HEAD that BRANCH lacks
+  --worktree 0|1              a flag for a linked worktree
+  --submodule 0|1             the count of submodules that differ
+  --last-commit 0|1           the age of the last commit
+  --clean 0|1                 a flag for a tree with nothing to commit
+  --autofetch 0|1             fetch in the background
+  --autofetch-interval MIN    minutes between two fetches of one folder
+
+provider:
+  --web 0|1                   the provider counts and the CI status
+  --web-interval SECONDS      how long the provider counts stay fresh
+  --web-zero 0|1              0 hides a provider count of zero
+  --ci 0|1                    0 drops the CI status
+  --gh-accounts PAIRS         owner=account pairs, separated by spaces
+
+look:
+  --icons SET                 ascii, or nerd for a Nerd Font glyph
+  --KIND-color STYLE          the style of a segment
+  --KIND-icon TEXT            the icon of a segment, off for none
+  --branch-color STYLE        the style of the branch
+  --branch-icon TEXT          the icon of the branch, off for none
+  --ci-STATUS-color STYLE     the style of the CI status
+  --ci-STATUS-icon TEXT       the icon of the CI status
+  --ci-STATUS-label TEXT      the word of the CI status, off for none
+  --before TEXT               text before the status
+  --after TEXT                text after the status
+  --reset STYLE               what closes every segment, off for none
+
+output:
+  --json                      list prints one JSON object
+  --theme NAME                the look: kodougu, catppuccin-mocha,
+                              catppuccin-latte, dracula, nord, gruvbox,
+                              tokyo-night or mono
+
+environment:
+  GIT_REVAMPED_<SETTING>   the same as the option of that name, such as
+                           GIT_REVAMPED_INTERVAL for --interval
+  GIT_REVAMPED_THEME       the look, when --theme is not given
+  GIT_REVAMPED_ACCENT      a colour such as #CBA6F7 for the accent
+  KODOUGU_THEME            the family look, when neither is given
+  KODOUGU_ACCENT           the family accent, when the tool's is unset
+  NO_COLOR                 turn colour off
+
+tmux options:
+  @git_revamped_key_menu           key of the branch menu (default M-v)
+  @git_revamped_key_lazygit        key of lazygit (default none)
+  @git_revamped_key_browse         key of the browse action (default none)
+  @git_revamped_render             jobs or options (default jobs)
+  @git_revamped_interval           seconds a cached status stays fresh
+                                   (default 5)
+  @git_revamped_max_branch         branch characters kept (default 25)
+  @git_revamped_untracked          1 shows untracked files (default 1)
+  @git_revamped_staged             1 shows staged files (default 0)
+  @git_revamped_conflict           1 shows files in conflict (default 1)
+  @git_revamped_state              1 shows the operation in progress
+                                   (default 1)
+  @git_revamped_stash              1 shows the stashes (default 0)
+  @git_revamped_ahead_behind       1 shows ahead and behind (default 0)
+  @git_revamped_upstream           1 shows the upstream (default 0)
+  @git_revamped_base_branch        branch to compare with (default none)
+  @git_revamped_worktree           1 flags a linked worktree (default 0)
+  @git_revamped_submodule          1 shows dirty submodules (default 0)
+  @git_revamped_last_commit        1 shows the last commit age (default 0)
+  @git_revamped_clean              1 flags a clean tree (default 0)
+  @git_revamped_autofetch          1 fetches in the background (default 0)
+  @git_revamped_autofetch_interval minutes between fetches (default 5)
+  @git_revamped_web                1 adds the provider segment (default 0)
+  @git_revamped_web_interval       seconds the provider counts stay fresh
+                                   (default 300)
+  @git_revamped_web_zero           0 hides a count of zero (default 1)
+  @git_revamped_ci                 0 drops the CI status (default 1)
+  @git_revamped_gh_accounts        owner=account pairs (default none)
+  @git_revamped_before             text before the status (default none)
+  @git_revamped_after              text after the status (default none)
+  @git_revamped_reset              closes every segment (default #[default])
+  @git_revamped_icons              ascii or nerd (default ascii)
+  @git_revamped_<kind>_color       style of a segment (default per kind)
+  @git_revamped_<kind>_icon        icon of a segment (default per set)
+  @git_revamped_branch_color       style of the branch (default none)
+  @git_revamped_branch_icon        icon of the branch (default none)
+  @git_revamped_ci_<status>_color  style of the CI status (default green,
+                                   red or yellow)
+  @git_revamped_ci_<status>_icon   icon of the CI status (default CI)
+  @git_revamped_ci_<status>_label  word of the CI status (default pass,
+                                   fail or pending)
+  @revamped_theme                  the family look (default kodougu)
+
+notes:
+  A kind is changed, insertions, deletions, untracked, staged, conflict,
+  state, stash, ahead, behind, commit, pr, review, issue, bug, upstream,
+  noupstream, divergence, worktree, submodule or clean, written with
+  dashes in an option, such as --ci-pass-color. A status is pass, fail or
+  pending. An icon, a label or the reset set to off prints nothing, and a
+  flag whose icon is off is left out. An option set to nothing in tmux
+  means its default.
+  The placeholders are #{git}, the whole status, and #{git_branch}, the
+  branch only. Both print what the cache holds for the active pane's
+  folder at once, and start a background refresh when it is older than
+  the interval. With --render options each placeholder reads a pane option
+  that a background process fills on every tick, so a status refresh
+  starts no process.
+  On a terminal, show prints the status without the tmux styles.
+  The provider counts need gh or glab, logged in. A provider call that
+  runs longer than 10 seconds is stopped, and the last counts stay.
+
+examples:
+  git-revamped status
+  git-revamped show ~/src/app
+  git-revamped --icons nerd --ahead-behind 1 apply
+  git-revamped list --json
+HELP
+}
+
+git_revamped_show_version() {
+  git_revamped_show_version_tmux=$(tmux -V 2>/dev/null) || git_revamped_show_version_tmux=missing
+  printf '%s %s\n' git-revamped "${GIT_REVAMPED_VERSION}"
+  printf 'tmux: %s\n' "${git_revamped_show_version_tmux#tmux }"
+}
+
+git_revamped_tool_version() {
+  case "$1" in
+  lazygit) git_revamped_tool_version_text=$(lazygit --version 2>/dev/null | awk -F ', ' '{ for (i = 1; i <= NF; i++) { if (index($i, "version=") == 1) { print substr($i, 9); exit } } }') || return ;;
+  ssh) git_revamped_tool_version_text=$(ssh -V 2>&1 | sed -n 's/^OpenSSH_\([0-9][0-9.]*\).*/\1/p') || return ;;
+  *)
+    git_revamped_tool_version_raw=$("$1" --version 2>/dev/null) || git_revamped_tool_version_raw=""
+    git_revamped_tool_version_text=$(revamped_doctor_version "${git_revamped_tool_version_raw}") || return
+    ;;
+  esac
+  GIT_REVAMPED_OUT="${git_revamped_tool_version_text}"
+}
+
+git_revamped_doctor_tool() {
+  if revamped_has_command "$1"; then
+    git_revamped_doctor_tool_path=$(command -v "$1") || return
+    git_revamped_tool_version "$1" || return
+    revamped_doctor_line "$1" ok "${git_revamped_doctor_tool_path}${GIT_REVAMPED_OUT:+, ${GIT_REVAMPED_OUT}}"
+    return 0
+  fi
+  revamped_doctor_line "$1" warn "$2"
+}
+
+git_revamped_doctor_git() {
+  if revamped_has_command git; then
+    git_revamped_doctor_tool git "" || return
+    return 0
+  fi
+  revamped_doctor_line git missing "brew install git, or apt install git"
+  REVAMPED_DOCTOR_MISSING=$((REVAMPED_DOCTOR_MISSING + 1))
+}
+
+git_revamped_doctor_repo() {
+  git_revamped_repo_state "$1"
+  if [ "${GIT_REVAMPED_V_repo}" != 1 ]; then
+    revamped_doctor_line repo warn "$1 is not a git repository, so the status stays empty"
+    return 0
+  fi
+  revamped_doctor_line repo ok "$1"
+  git_revamped_provider_of "$(git -C "$1" config remote.origin.url 2>/dev/null || :)"
+  if [ -n "${GIT_REVAMPED_V_provider}" ]; then
+    revamped_doctor_line provider ok "${GIT_REVAMPED_V_provider}"
+    return 0
+  fi
+  revamped_doctor_line provider warn "no GitHub or GitLab remote, so the provider counts stay empty"
+}
+
+git_revamped_doctor_popup() {
+  git_revamped_popup_check
+  case "${GIT_REVAMPED_POPUP_OK}" in
+  1) revamped_doctor_line popup ok "tmux ${GIT_REVAMPED_TMUX} opens the lazygit popup" ;;
+  *) revamped_doctor_line popup warn "the lazygit popup needs tmux ${GIT_REVAMPED_POPUP_SINCE} or later, older ones get a window" ;;
+  esac
+}
+
+git_revamped_doctor_keys() {
+  git_revamped_keys_report
+  if [ -n "${GIT_REVAMPED_OUT}" ]; then
+    revamped_doctor_line keys warn "${GIT_REVAMPED_OUT}"
+    return 0
+  fi
+  revamped_doctor_line keys ok "every key it binds is free or its own"
+}
+
+git_revamped_doctor_settings() {
+  git_revamped_doctor_settings_rows=$(git_revamped_setting_rows) || return
+  revamped_doctor_settings "${GIT_REVAMPED_KINDS}" "${git_revamped_doctor_settings_rows}"
+}
+
+git_revamped_doctor() {
+  git_revamped_plan || return
+  revamped_doctor_tmux
+  git_revamped_doctor_popup
+  git_revamped_doctor_git || return
+  git_revamped_doctor_tool gh "brew install gh, or the gh release for Linux, for the provider counts" || return
+  git_revamped_doctor_tool glab "brew install glab, or the glab release for Linux, for the provider counts" || return
+  git_revamped_doctor_tool lazygit "brew install lazygit, for the lazygit key" || return
+  git_revamped_doctor_tool ssh "without ssh a host alias in the remote is not resolved" || return
+  git_revamped_doctor_repo "${1:-${PWD}}"
+  git_revamped_doctor_settings || return
+  git_revamped_doctor_keys
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date cksum mktemp cat || return
+  revamped_doctor_finish || return
+  [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
+}
+
+git_revamped_list() {
+  git_revamped_plan || return
+  if [ -n "${git_revamped_json}" ]; then
+    git_revamped_json || return
+    return 0
+  fi
+  git_revamped_lines
+}
+
+git_revamped_apply_command() {
+  git_revamped_apply || return 1
+  git_revamped_apply_command_sent=$(git_revamped_bindings) || return
+  case "${git_revamped_apply_command_sent}" in
+  1) printf 'Applied. 1 key is bound.\n' ;;
+  *) printf 'Applied. %s keys are bound.\n' "${git_revamped_apply_command_sent}" ;;
+  esac
+}
+
+git_revamped_unstyle() {
+  awk '{ gsub(/##/, "\001"); gsub(/#\[[^]]*\]/, ""); gsub(/\001/, "#"); print }'
+}
+
+git_revamped_show() {
+  git_revamped_repo_state "$1"
+  [ "${GIT_REVAMPED_V_repo}" = 1 ] || git_revamped_bad "$1 is not a git repository" || return
+  if [ -t 1 ]; then
+    git_revamped_show_status "$1" | git_revamped_unstyle || return
+    return 0
+  fi
+  git_revamped_show_status "$1"
+}
+
+git_revamped_refresh_cli() {
+  git_revamped_refresh_command "$1" || return
+  [ "${GIT_REVAMPED_V_repo}" != 1 ] || printf 'Refreshed. The status of %s is cached.\n' "$1"
+}
+
+git_revamped_start_menu() {
+  revamped_cli_require_terminal || return
+  git_revamped_start_menu_choice=$(revamped_cli_menu "Show the status here" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
+  case "${git_revamped_start_menu_choice}" in
+  "Show the status here") git_revamped_show "${PWD}" ;;
+  "List the bindings") git_revamped_list ;;
+  "Apply them now") git_revamped_apply_command ;;
+  "Check this machine") git_revamped_doctor ;;
+  *) git_revamped_help ;;
+  esac
+}
+
+git_revamped_dispatch() {
+  case "${1:-}" in
+  doctor) git_revamped_doctor "${2:-}" ;;
+  version | --version | -V) git_revamped_show_version ;;
+  help | --help | -h) git_revamped_help ;;
+  list) git_revamped_list ;;
+  show) git_revamped_show "${2:-${PWD}}" ;;
+  refresh) git_revamped_refresh_cli "${2:-${PWD}}" ;;
+  "") git_revamped_start_menu ;;
+  *) revamped_cli_usage_error "unknown command '$1'" ;;
+  esac
+}
+
+git_revamped_known() {
+  [ "$1" != --theme ] || return 0
+  git_revamped_known_name=$(git_revamped_setting_name "$1") || return
+  [ -n "${git_revamped_known_name}" ] || git_revamped_usage "unknown option '$1'"
+}
+
+git_revamped_set() {
+  git_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
+  export "GIT_REVAMPED_${git_revamped_set_upper}=$2"
+}
+
+git_revamped_option() {
+  git_revamped_option_name=$(git_revamped_setting_name "$1") || return
+  [ -n "${git_revamped_option_name}" ] || git_revamped_usage "unknown option '$1'" || return
+  git_revamped_set "${git_revamped_option_name}" "$2"
+}
+
+git_revamped_check_scan() {
+  env | GIT_REVAMPED_KINDS="${GIT_REVAMPED_KINDS}" awk '
+    BEGIN { count = split(ENVIRON["GIT_REVAMPED_KINDS"], rows, "\n") }
+    { have[substr($0, 1, index($0, "=") - 1)] = substr($0, index($0, "=") + 1) }
+    END {
+      for (i = 1; i <= count; i++) {
+        at = index(rows[i], "\t")
+        name = substr(rows[i], 1, at - 1)
+        value = have["GIT_REVAMPED_" toupper(name)]
+        if (value == "") { continue }
+        words = split(substr(rows[i], at + 1), word, " ")
+        fits = 0
+        if (word[1] == "number") { fits = (value ~ /^[0-9]+$/) } else { for (j = 1; j <= words; j++) { if (value == word[j]) { fits = 1 } } }
+        if (fits) { continue }
+        flag = name
+        gsub(/_/, "-", flag)
+        rule = (word[1] == "number") ? "a whole number" : word[1] " or " word[2]
+        print flag "\t" rule "\t" value
+        exit
+      }
+    }
+  '
+}
+
+git_revamped_check() {
+  git_revamped_check_bad=$(git_revamped_check_scan) || return
+  [ -z "${git_revamped_check_bad}" ] || git_revamped_check_fail "${git_revamped_check_bad}"
+}
+
+git_revamped_check_fail() {
+  IFS='	' read -r git_revamped_check_flag git_revamped_check_rule git_revamped_check_value <<EOF || return
+$1
+EOF
+  git_revamped_bad "--${git_revamped_check_flag} must be ${git_revamped_check_rule}, got: ${git_revamped_check_value}"
+}
+
+git_revamped_main() {
+  git_revamped_theme="${GIT_REVAMPED_THEME:-}" git_revamped_json="" git_revamped_left=$# git_revamped_rest=0
+  while [ "${git_revamped_left}" -gt 0 ]; do
+    git_revamped_arg="$1"
+    shift
+    git_revamped_left=$((git_revamped_left - 1))
+    case "${git_revamped_rest}:${git_revamped_arg}" in
+    1:*) set -- "$@" "${git_revamped_arg}" ;;
+    0:--) git_revamped_rest=1 ;;
+    0:--json) git_revamped_json=1 ;;
+    0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${git_revamped_arg}" ;;
+    0:--theme=*) git_revamped_theme="${git_revamped_arg#--theme=}" ;;
+    0:--*=*) git_revamped_option "${git_revamped_arg%%=*}" "${git_revamped_arg#*=}" || return ;;
+    0:--*)
+      git_revamped_known "${git_revamped_arg}" || return
+      [ "${git_revamped_left}" -gt 0 ] || git_revamped_usage "option '${git_revamped_arg}' needs a value" || return
+      if [ "${git_revamped_arg}" = --theme ]; then
+        git_revamped_theme="$1"
+      else
+        git_revamped_option "${git_revamped_arg}" "$1" || return
+      fi
+      shift
+      git_revamped_left=$((git_revamped_left - 1))
+      ;;
+    0:-?*) git_revamped_usage "unknown option '${git_revamped_arg}'" || return ;;
+    *) set -- "$@" "${git_revamped_arg}" ;;
+    esac
+  done
+  git_revamped_check || return
+  git_revamped_run "${git_revamped_theme}" "$@"
+}
+
+git_revamped_run() {
+  git_revamped_run_theme="$1"
+  shift
+  [ -z "${git_revamped_json}" ] || [ "${1:-}" = list ] || git_revamped_usage "option '--json' works only with list" || return
+  case "${1:-}" in
+  apply) git_revamped_apply ;;
+  status) git_revamped_status "${2:-${PWD}}" ;;
+  branch) git_revamped_branch "${2:-${PWD}}" ;;
+  menu) git_revamped_menu "${2:-${PWD}}" ;;
+  lazygit) git_revamped_lazygit "${2:-${PWD}}" ;;
+  browse) git_revamped_browse "${2:-${PWD}}" ;;
+  checkout) git_revamped_checkout "${2:-${PWD}}" "${3:-}" ;;
+  daemon) git_revamped_daemon_command ;;
+  *)
+    git_revamped_interface || return
+    revamped_cli_start "${git_revamped_run_theme}" || return
+    git_revamped_dispatch "$@"
+    ;;
+  esac
+}
+
+git_revamped_daemon_command() {
+  git_revamped_daemon
+  git_revamped_daemon_command_ended=$?
+  [ "${git_revamped_daemon_command_ended}" -ne 0 ] || exec "${git_revamped_self}" daemon
+}
+
+git_revamped_main "$@"

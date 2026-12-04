@@ -1,0 +1,21 @@
+$ git-revamped doctor
+tmux               ok       <path>, 3.8
+popup              ok       tmux 3.8 opens the lazygit popup
+git                ok       <path>, <version>
+gh                 warn     brew install gh, or the gh release for Linux, for the provider counts
+glab               warn     brew install glab, or the glab release for Linux, for the provider counts
+lazygit            warn     brew install lazygit, for the lazygit key
+ssh                warn     without ssh a host alias in the remote is not resolved
+repo               ok       <path>
+provider           ok       github
+settings           ok       every option holds a value it knows
+keys               ok       every key it binds is free or its own
+gum                ok       <path>
+awk                ok       <path>, <flavor>
+sed                ok       <path>, <flavor>
+tr                 ok       <path>, <flavor>
+date               ok       <path>, <flavor>
+cksum              ok       <path>, <flavor>
+mktemp             ok       <path>, <flavor>
+cat                ok       <path>, <flavor>
+exit 0

@@ -1,0 +1,3 @@
+$ git-revamped frobnicate
+git-revamped: unknown command 'frobnicate'. run 'git-revamped help' for usage.
+exit 1

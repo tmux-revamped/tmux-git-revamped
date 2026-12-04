@@ -1,0 +1,129 @@
+#compdef git-revamped
+
+_git_revamped() {
+  local -a commands
+  commands=(
+    'apply:bind the keys and fill the status placeholders'
+    'list:print every command apply would send'
+    'status:print the cached status of a folder'
+    'branch:print the branch of a folder'
+    'show:read a folder now and print its status'
+    'refresh:read a folder now and cache its status'
+    'menu:open the branch menu in tmux'
+    'checkout:switch a folder to a branch'
+    'lazygit:open lazygit in tmux'
+    'browse:open the repository page in the browser'
+    'daemon:publish the status of every pane on every tick'
+    'doctor:check this machine'
+    'version:print the version'
+    'help:print the help page'
+  )
+
+  _arguments \
+    '--json[list prints one JSON object]' \
+    '--theme[colours of the terminal interface]:theme:(kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono)' \
+    '--key-menu[the prefix key of the branch menu]:value:' \
+    '--key-lazygit[the prefix key of lazygit]:value:' \
+    '--key-browse[the prefix key of the browse action]:value:' \
+    '--render[jobs or options]:value:(jobs options)' \
+    '--interval[seconds a cached status stays fresh]:value:' \
+    '--max-branch[characters of the branch kept]:value:' \
+    '--untracked[show the untracked count]:value:(0 1)' \
+    '--staged[show the staged count]:value:(0 1)' \
+    '--conflict[show the files in conflict]:value:(0 1)' \
+    '--state[show the operation in progress]:value:(0 1)' \
+    '--stash[show the stashes]:value:(0 1)' \
+    '--ahead-behind[show the commits ahead and behind]:value:(0 1)' \
+    '--upstream[show the upstream]:value:(0 1)' \
+    '--base-branch[branch to compare HEAD with]:value:' \
+    '--worktree[flag a linked worktree]:value:(0 1)' \
+    '--submodule[show the dirty submodules]:value:(0 1)' \
+    '--last-commit[show the age of the last commit]:value:(0 1)' \
+    '--clean[flag a clean tree]:value:(0 1)' \
+    '--autofetch[fetch in the background]:value:(0 1)' \
+    '--autofetch-interval[minutes between two fetches]:value:' \
+    '--web[show the provider counts]:value:(0 1)' \
+    '--web-interval[seconds the provider counts stay fresh]:value:' \
+    '--web-zero[show a provider count of zero]:value:(0 1)' \
+    '--ci[show the CI status]:value:(0 1)' \
+    '--gh-accounts[owner=account pairs]:value:' \
+    '--before[text before the status]:value:' \
+    '--after[text after the status]:value:' \
+    '--reset[what closes every segment]:value:' \
+    '--icons[ascii or nerd]:value:(ascii nerd)' \
+    '--branch-color[style of the branch]:value:' \
+    '--branch-icon[icon of the branch]:value:' \
+    '--changed-color[style of the changed segment]:value:' \
+    '--changed-icon[icon of the changed segment]:value:' \
+    '--insertions-color[style of the insertions segment]:value:' \
+    '--insertions-icon[icon of the insertions segment]:value:' \
+    '--deletions-color[style of the deletions segment]:value:' \
+    '--deletions-icon[icon of the deletions segment]:value:' \
+    '--untracked-color[style of the untracked segment]:value:' \
+    '--untracked-icon[icon of the untracked segment]:value:' \
+    '--staged-color[style of the staged segment]:value:' \
+    '--staged-icon[icon of the staged segment]:value:' \
+    '--conflict-color[style of the conflict segment]:value:' \
+    '--conflict-icon[icon of the conflict segment]:value:' \
+    '--state-color[style of the state segment]:value:' \
+    '--state-icon[icon of the state segment]:value:' \
+    '--stash-color[style of the stash segment]:value:' \
+    '--stash-icon[icon of the stash segment]:value:' \
+    '--ahead-color[style of the ahead segment]:value:' \
+    '--ahead-icon[icon of the ahead segment]:value:' \
+    '--behind-color[style of the behind segment]:value:' \
+    '--behind-icon[icon of the behind segment]:value:' \
+    '--commit-color[style of the commit segment]:value:' \
+    '--commit-icon[icon of the commit segment]:value:' \
+    '--pr-color[style of the pr segment]:value:' \
+    '--pr-icon[icon of the pr segment]:value:' \
+    '--review-color[style of the review segment]:value:' \
+    '--review-icon[icon of the review segment]:value:' \
+    '--issue-color[style of the issue segment]:value:' \
+    '--issue-icon[icon of the issue segment]:value:' \
+    '--bug-color[style of the bug segment]:value:' \
+    '--bug-icon[icon of the bug segment]:value:' \
+    '--upstream-color[style of the upstream segment]:value:' \
+    '--upstream-icon[icon of the upstream segment]:value:' \
+    '--noupstream-color[style of the noupstream segment]:value:' \
+    '--noupstream-icon[icon of the noupstream segment]:value:' \
+    '--divergence-color[style of the divergence segment]:value:' \
+    '--divergence-icon[icon of the divergence segment]:value:' \
+    '--worktree-color[style of the worktree segment]:value:' \
+    '--worktree-icon[icon of the worktree segment]:value:' \
+    '--submodule-color[style of the submodule segment]:value:' \
+    '--submodule-icon[icon of the submodule segment]:value:' \
+    '--clean-color[style of the clean segment]:value:' \
+    '--clean-icon[icon of the clean segment]:value:' \
+    '--ci-pass-color[style of the CI pass status]:value:' \
+    '--ci-pass-icon[icon of the CI pass status]:value:' \
+    '--ci-pass-label[word of the CI pass status]:value:' \
+    '--ci-fail-color[style of the CI fail status]:value:' \
+    '--ci-fail-icon[icon of the CI fail status]:value:' \
+    '--ci-fail-label[word of the CI fail status]:value:' \
+    '--ci-pending-color[style of the CI pending status]:value:' \
+    '--ci-pending-icon[icon of the CI pending status]:value:' \
+    '--ci-pending-label[word of the CI pending status]:value:' \
+    '1:command:->command' \
+    '*::arguments:->arguments'
+
+  case "${state}" in
+  command) _describe 'command' commands ;;
+  arguments)
+    case "${words[1]}" in
+    status | branch | show | refresh | menu | lazygit | browse | doctor) _arguments '1:folder:_files -/' ;;
+    checkout) _arguments '1:folder:_files -/' '2:branch:->branch' ;;
+    list) _arguments '--json[list prints one JSON object]' ;;
+    *) ;;
+    esac
+    if [[ "${state}" == branch ]]; then
+      local -a branches
+      branches=(${(f)"$(git -C "${words[2]}" for-each-ref --format='%(refname:short)' refs/heads/ 2>/dev/null)"})
+      _describe 'branch' branches
+    fi
+    ;;
+  *) ;;
+  esac
+}
+
+_git_revamped "$@"
