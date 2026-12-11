@@ -459,7 +459,8 @@ git_revamped_build_counts() {
 
 git_revamped_build_stash() {
   [ "${GIT_REVAMPED_S_stash}" = 1 ] || return 0
-  git_revamped_stash_text=$(git_revamped_git "$1" stash list | awk 'END { print NR }') || git_revamped_stash_text=0
+  git_revamped_stash_list=$(git_revamped_git "$1" stash list) || git_revamped_stash_list=""
+  git_revamped_stash_text=$(printf '%s' "${git_revamped_stash_list}" | awk 'END { print NR }') || git_revamped_stash_text=0
   ! git_revamped_positive "${git_revamped_stash_text}" || git_revamped_put stash "${git_revamped_stash_text}"
 }
 
@@ -648,7 +649,8 @@ git_revamped_remote() {
   [ -z "${GIT_REVAMPED_V_provider}" ] || return 0
   git_revamped_host_of "${GIT_REVAMPED_V_url}"
   [ -n "${GIT_REVAMPED_OUT}" ] || return 0
-  git_revamped_remote_alias=$(ssh -G "${GIT_REVAMPED_OUT}" 2>/dev/null | awk '$1 == "hostname" { print $2; exit }') || git_revamped_remote_alias=""
+  git_revamped_remote_config=$(ssh -G "${GIT_REVAMPED_OUT}" 2>/dev/null) || git_revamped_remote_config=""
+  git_revamped_remote_alias=$(printf '%s' "${git_revamped_remote_config}" | awk '$1 == "hostname" { print $2; exit }') || git_revamped_remote_alias=""
   git_revamped_provider_of "${git_revamped_remote_alias}"
 }
 
@@ -1218,7 +1220,8 @@ git_revamped_bind() {
 }
 
 git_revamped_carried() {
-  git_revamped_carried_set=$(env | sed -n 's/^GIT_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  git_revamped_carried_env=$(env) || git_revamped_carried_env=""
+  git_revamped_carried_set=$(printf '%s\n' "${git_revamped_carried_env}" | sed -n 's/^GIT_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${git_revamped_carried_set}" ] || return 0
   printf '%s\n' "${git_revamped_carried_set}" | GIT_REVAMPED_WANTED="${GIT_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["GIT_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -1258,7 +1261,8 @@ EOF
 }
 
 git_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  git_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || git_revamped_held_keys=""
+  printf '%s' "${git_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }

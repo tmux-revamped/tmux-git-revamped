@@ -9,7 +9,8 @@ case "${git_revamped_self}" in
 esac
 git_revamped_lib="$(cd "${git_revamped_self%/*}/../lib" && pwd)" || exit 1
 
-for git_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(GIT_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+git_revamped_env=$(env) || exit 1
+for git_revamped_inherited in $(printf '%s\n' "${git_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(GIT_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${git_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${git_revamped_inherited}" ;;
@@ -210,8 +211,14 @@ git_revamped_show_version() {
 
 git_revamped_tool_version() {
   case "$1" in
-  lazygit) git_revamped_tool_version_text=$(lazygit --version 2>/dev/null | awk -F ', ' '{ for (i = 1; i <= NF; i++) { if (index($i, "version=") == 1) { print substr($i, 9); exit } } }') || return ;;
-  ssh) git_revamped_tool_version_text=$(ssh -V 2>&1 | sed -n 's/^OpenSSH_\([0-9][0-9.]*\).*/\1/p') || return ;;
+  lazygit)
+    git_revamped_tool_version_raw=$(lazygit --version 2>/dev/null) || git_revamped_tool_version_raw=""
+    git_revamped_tool_version_text=$(printf '%s' "${git_revamped_tool_version_raw}" | awk -F ', ' '{ for (i = 1; i <= NF; i++) { if (index($i, "version=") == 1) { print substr($i, 9); exit } } }') || return
+    ;;
+  ssh)
+    git_revamped_tool_version_raw=$(ssh -V 2>&1) || git_revamped_tool_version_raw=""
+    git_revamped_tool_version_text=$(printf '%s' "${git_revamped_tool_version_raw}" | sed -n 's/^OpenSSH_\([0-9][0-9.]*\).*/\1/p') || return
+    ;;
   *)
     git_revamped_tool_version_raw=$("$1" --version 2>/dev/null) || git_revamped_tool_version_raw=""
     git_revamped_tool_version_text=$(revamped_doctor_version "${git_revamped_tool_version_raw}") || return
@@ -320,7 +327,8 @@ git_revamped_show() {
   git_revamped_repo_state "$1"
   [ "${GIT_REVAMPED_V_repo}" = 1 ] || git_revamped_bad "$1 is not a git repository" || return
   if [ -t 1 ]; then
-    git_revamped_show_status "$1" | git_revamped_unstyle || return
+    git_revamped_show_text=$(git_revamped_show_status "$1") || git_revamped_show_text=""
+    printf '%s' "${git_revamped_show_text}" | git_revamped_unstyle || return
     return 0
   fi
   git_revamped_show_status "$1"
@@ -374,7 +382,8 @@ git_revamped_option() {
 }
 
 git_revamped_check_scan() {
-  env | GIT_REVAMPED_KINDS="${GIT_REVAMPED_KINDS}" awk '
+  git_revamped_check_scan_env=$(env) || git_revamped_check_scan_env=""
+  printf '%s\n' "${git_revamped_check_scan_env}" | GIT_REVAMPED_KINDS="${GIT_REVAMPED_KINDS}" awk '
     BEGIN { count = split(ENVIRON["GIT_REVAMPED_KINDS"], rows, "\n") }
     { have[substr($0, 1, index($0, "=") - 1)] = substr($0, index($0, "=") + 1) }
     END {
