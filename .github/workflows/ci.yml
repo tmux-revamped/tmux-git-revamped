@@ -173,7 +173,8 @@ jobs:
           *) ;;
           esac
           sudo apt-get update -qq
-          sudo apt-get install -y -qq bats dash zsh tmux locales "${extra[@]}"
+          sudo apt-get install -y -qq bats dash zsh fish tmux locales \
+            "${extra[@]}"
           sudo locale-gen pt_BR.UTF-8 en_US.UTF-8 >/dev/null
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7
         if: matrix.coverage
