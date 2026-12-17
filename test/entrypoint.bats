@@ -25,6 +25,7 @@ teardown() {
 
 @test "entrypoint - loading through run-shell prints nothing, binds M-v and turns the placeholders into jobs" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{git} #{git_branch}'
 
   # Act
@@ -68,8 +69,35 @@ teardown() {
   [[ "${output}" == "#('${home}/bin/git-revamped' branch #{q:pane_current_path})" ]]
 }
 
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${TMUX_SOCKET}-host" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b walk
+  printf 'x\n' >"${REPO}/new.txt"
+  attach_client "${REPO}"
+  tmux set-option -g status-interval 1
+  tmux set-option -g status-right '[#{git_branch}][#{git}]'
+  tmux set-option -g @git_revamped_compact branch
+  load_plugin
+
+  # Act
+  run host_walk 250 '[walk][walk ? 1]' 150 '[walk][walk ? 1]' 90 '[walk][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading in the options mode starts a daemon, and reloading in the jobs mode releases it" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   option render options
   tmux set-option -g status-right '#{git}'
   load_plugin
@@ -97,6 +125,7 @@ teardown() {
     *) tmux set-option -g "@git_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @git_revamped_render options
   tmux set-option -g status-right '#{git_branch} end'
 
@@ -107,7 +136,7 @@ teardown() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@git_revamped_out_branch} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@git_revamped_out_branch},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {

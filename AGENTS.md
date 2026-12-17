@@ -31,6 +31,7 @@ Guidance for anyone, human or agent, changing tmux-git-revamped. What it is and 
 
 - `apply` reads every setting with one `tmux display-message` call and `list-keys` once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status #{q:pane_current_path})` or `#(<tool> branch #{q:pane_current_path})`, with the tool's path and every carried value quoted for a shell and every `#` and `%` doubled. In `options` mode it becomes `#{E:@git_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A render mode other than `options` means `jobs`. A string already rewritten is not written again, and the names it uses stay in `@git_revamped_published`.
+- Each placeholder that `@git_revamped_medium` or `@git_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; `GIT_REVAMPED_PLACEHOLDERS` maps `#{git}` to `status` and `#{git_branch}` to `branch`, and the pane's folder stays in each target. One every tier keeps is written bare. A placeholder is whole, and `#{git}` carries the branch with every count, so the defaults keep both placeholders at every width and a person drops one by naming the other alone.
 - `status` makes one `git rev-parse`, one `cksum` and one tmux read, and prints the cache of the folder at once. Only when the cache is older than `@git_revamped_interval` and no refresh is under way does it start one in the background through the shared cache module. A folder outside a repository prints an empty line.
 - A refresh reads `git status -b --porcelain` once, and the numstat, the stash list, the submodule status, the last commit time, the base distance and the git folder only for a segment that is on. `show` is a refresh that runs in the foreground, and `refresh` is the same without printing.
 - The provider segment is cached apart from the status for `@git_revamped_web_interval` seconds. Each `gh` or `glab` call runs in the background with its output in a temporary file, watched by a helper that ends it after 10 seconds; the first call that times out skips the rest and keeps the last counts. `REVAMPED_TEST_PROVIDER_LIMIT` shortens the limit in tests.
@@ -61,8 +62,9 @@ Guidance for anyone, human or agent, changing tmux-git-revamped. What it is and 
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-20:
+As of 2026-12-17:
 
+- No screen records the medium and compact forms a narrower client draws yet.
 - The screens are written and not recorded: `screens/*.png` and `screens/hero.gif` do not exist until `make screens` runs, so the README gallery shows nothing yet.
 - The 100 percent bashcov gate of `lib/git.sh` and `bin/git-revamped` is unmeasured, because `make coverage` has not run. The suites are written to reach every line.
 - The suites ran on macOS under `dash`, `/bin/bash`, `/bin/bash --posix` and `/bin/zsh`, and in the Ubuntu container under `dash`. Homebrew's bash and zsh, bash and zsh on Linux, the three Linux toolsets other than the container's default, and the macOS toolsets other than the one on the author's PATH have not run.

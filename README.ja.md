@@ -147,6 +147,15 @@ set -g @git_revamped_web '1'
 set -g @git_revamped_render 'options'
 ```
 
+### ステータスの幅
+
+`#{git}`はブランチとすべての数を合わせて表すので、既定ではどの幅でも両方のプレースホルダーを残します。混み合ったステータスラインでは`@git_revamped_compact`に`branch`だけを挙げると、狭いクライアントは数を省きます。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@git_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@git_revamped_compact`が挙げるものだけを表示します。名前は`#{git}`が`status`、`#{git_branch}`が`branch`です。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @git_revamped_compact 'branch'
+```
+
 ### スタイルとアイコン
 
 すべてのセグメントは `@git_revamped_<kind>_color` と `@git_revamped_<kind>_icon` を読み、ブランチは `@git_revamped_branch_color` と `@git_revamped_branch_icon` を読みます。後者はどちらも既定では空です。アイコンを `off` にすると値だけが表示され、アイコンだけで成り立つフラグを `off` にするとそのセグメントは省かれます。`@git_revamped_before` と `@git_revamped_after` は、ステータスが空でないときに全体を囲み、`@git_revamped_reset` はすべてのセグメントを閉じます。色は 16 の ANSI 名なので、ターミナルのテーマに従います。
@@ -205,6 +214,9 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 | オプション | 既定値 | 意味 |
 | :--- | :--- | :--- |
 | `@git_revamped_render` | `jobs` | jobs または options。`options` は上で説明した描画モードに切り替えます |
+| `@git_revamped_medium` | `status branch` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@git_revamped_compact` | `status branch` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@git_revamped_interval` | `5` | キャッシュ済みステータスが新鮮でいる秒数、および options モードのプロセスのティック |
 | `@git_revamped_max_branch` | `25` | `...` で終わる前に残すブランチの文字数 |
 | `@git_revamped_untracked` | `1` | `0` で未追跡の件数を隠します |

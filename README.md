@@ -147,6 +147,15 @@ By default each placeholder becomes a `#()` call with the pane's folder, which t
 set -g @git_revamped_render 'options'
 ```
 
+### Status width
+
+`#{git}` carries the branch with every count, so by default every width keeps both placeholders; on a crowded status line, name only `branch` in `@git_revamped_compact` and a narrow client drops the counts, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@git_revamped_medium` names; below the lower one, only those `@git_revamped_compact` names. The names are `status` for `#{git}` and `branch` for `#{git_branch}`. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @git_revamped_compact 'branch'
+```
+
 ### Styles and icons
 
 Every segment reads `@git_revamped_<kind>_color` and `@git_revamped_<kind>_icon`, and the branch reads `@git_revamped_branch_color` and `@git_revamped_branch_icon`, both empty by default. An icon set to `off` shows the value alone, and a flag, which is its icon alone, set to `off` is left out. `@git_revamped_before` and `@git_revamped_after` wrap the whole status when it is not empty, and `@git_revamped_reset` closes every segment. The colours are the 16 ANSI names, so they follow the terminal theme.
@@ -205,6 +214,9 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 | Option | Default | Meaning |
 | :--- | :--- | :--- |
 | `@git_revamped_render` | `jobs` | jobs or options; `options` switches to the render mode described above |
+| `@git_revamped_medium` | `status branch` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@git_revamped_compact` | `status branch` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@git_revamped_interval` | `5` | seconds a cached status stays fresh, and the tick of the options-mode process |
 | `@git_revamped_max_branch` | `25` | branch characters kept before it ends in `...` |
 | `@git_revamped_untracked` | `1` | `0` hides the untracked count |

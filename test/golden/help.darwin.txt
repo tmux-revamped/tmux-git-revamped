@@ -30,6 +30,8 @@ keys:
 
 status:
   --render MODE               jobs or options
+  --medium NAMES              placeholders a medium-width client shows
+  --compact NAMES             placeholders a narrow client shows
   --interval SECONDS          how long a cached status stays fresh
   --max-branch COUNT          characters of the branch kept before it ends
                               in three dots
@@ -89,6 +91,15 @@ tmux options:
   @git_revamped_key_lazygit        key of lazygit (default none)
   @git_revamped_key_browse         key of the browse action (default none)
   @git_revamped_render             jobs or options (default jobs)
+  @git_revamped_medium             placeholders a client between the
+                                   two breakpoints shows (default
+                                   status branch)
+  @git_revamped_compact            placeholders a client below the
+                                   lower breakpoint shows (default
+                                   status branch)
+  @revamped_breakpoints            the two widths in columns that pick
+                                   the full, medium and compact forms,
+                                   shared by the family (default 120 200)
   @git_revamped_interval           seconds a cached status stays fresh
                                    (default 5)
   @git_revamped_max_branch         branch characters kept (default 25)
@@ -141,7 +152,10 @@ notes:
   folder at once, and start a background refresh when it is older than
   the interval. With --render options each placeholder reads a pane option
   that a background process fills on every tick, so a status refresh
-  starts no process.
+  starts no process. A client narrower than the higher breakpoint shows
+  only the placeholders --medium names, and one narrower than the lower
+  breakpoint only those --compact names; all keeps every one, off none,
+  and @revamped_breakpoints off shows every placeholder at any width.
   On a terminal, show prints the status without the tmux styles.
   The provider counts need gh or glab, logged in. A provider call that
   runs longer than 10 seconds is stopped, and the last counts stay.

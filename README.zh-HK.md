@@ -147,6 +147,15 @@ set -g @git_revamped_web '1'
 set -g @git_revamped_render 'options'
 ```
 
+### 狀態列寬度
+
+`#{git}` 同時顯示分支和所有計數，所以預設在任何寬度下都保留兩個佔位符；狀態列擠迫時，在 `@git_revamped_compact` 中只列出 `branch`，較窄的用戶端就會省去計數，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@git_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@git_revamped_compact` 列出的佔位符。名稱是 `#{git}` 的 `status` 和 `#{git_branch}` 的 `branch`。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @git_revamped_compact 'branch'
+```
+
 ### 樣式和圖示
 
 每個片段讀取 `@git_revamped_<kind>_color` 和 `@git_revamped_<kind>_icon`，分支讀取 `@git_revamped_branch_color` 和 `@git_revamped_branch_icon`，兩者預設都為空。把圖示設為 `off` 只顯示值；只由圖示構成的標誌設為 `off` 時，該片段被省略。`@git_revamped_before` 和 `@git_revamped_after` 在狀態不為空時包住整個狀態，`@git_revamped_reset` 結束每個片段。顏色是 16 個 ANSI 名稱，所以跟隨終端機主題。
@@ -205,6 +214,9 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 | 選項 | 預設值 | 含義 |
 | :--- | :--- | :--- |
 | `@git_revamped_render` | `jobs` | jobs 或 options；`options` 切換到上面說明的繪製模式 |
+| `@git_revamped_medium` | `status branch` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@git_revamped_compact` | `status branch` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（列數），整個系列共用；`off` 保持完整形式 |
 | `@git_revamped_interval` | `5` | 快取狀態保持新鮮的秒數，以及 options 模式程序的週期 |
 | `@git_revamped_max_branch` | `25` | 分支名保留的字元數，超出後以 `...` 結尾 |
 | `@git_revamped_untracked` | `1` | `0` 隱藏未追蹤數目 |

@@ -26,6 +26,8 @@ _git_revamped() {
     '--key-lazygit[the prefix key of lazygit]:value:' \
     '--key-browse[the prefix key of the browse action]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--interval[seconds a cached status stays fresh]:value:' \
     '--max-branch[characters of the branch kept]:value:' \
     '--untracked[show the untracked count]:value:(0 1)' \

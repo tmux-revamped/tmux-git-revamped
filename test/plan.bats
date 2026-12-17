@@ -23,6 +23,7 @@ bound() {
 
 @test "plan - apply turns each placeholder into a job that gets the pane's folder, and lists what it used" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '[#{git}] #{git_branch} | #{git}'
 
   # Act
@@ -34,6 +35,45 @@ bound() {
   [[ "${output}" == "[#('${ROOT}/bin/git-revamped' status #{q:pane_current_path})] #('${ROOT}/bin/git-revamped' branch #{q:pane_current_path}) | #('${ROOT}/bin/git-revamped' status #{q:pane_current_path})" ]]
   actual="$(held published)"
   [[ "${actual}" == "status branch" ]]
+}
+
+@test "plan - a placeholder a tier drops is wrapped in the width conditional with the tiers that keep it" {
+  # Arrange
+  option compact branch
+  option medium status
+  tmux set-option -g status-right '#{git} #{git_branch}'
+
+  # Act
+  tool list
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}),}} #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' branch #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},,#('${ROOT}/bin/git-revamped' branch #{q:pane_current_path})}}" ]]
+}
+
+@test "plan - the default tiers keep both placeholders at every width, so neither is wrapped" {
+  # Arrange
+  tmux set-option -g status-right '#{git} #{git_branch}'
+
+  # Act
+  tool list
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-right #('${ROOT}/bin/git-revamped' status #{q:pane_current_path}) #('${ROOT}/bin/git-revamped' branch #{q:pane_current_path})" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option render options
+  option medium branch
+  option compact status
+  tmux set-option -g @revamped_breakpoints '80 100'
+  tmux set-option -g status-right '#{git}#{git_branch}'
+
+  # Act
+  tool list
+
+  # Assert
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@git_revamped_out_status},#{?#{e|>=:#{client_width},80},,#{E:@git_revamped_out_status}}}#{?#{e|>=:#{client_width},100},#{E:@git_revamped_out_branch},#{?#{e|>=:#{client_width},80},#{E:@git_revamped_out_branch},}}" ]]
 }
 
 @test "plan - applying twice changes nothing" {
@@ -57,6 +97,7 @@ bound() {
   # Arrange
   local claimed="${BATS_TEST_TMPDIR}/claimed"
   option render options
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{git} #{git_branch}'
   stand_in sleep "tmux show-option -gqv @git_revamped_ticker_pid >'${claimed}'
 tmux set-option -gq @git_revamped_ticker_pid someone-else"
@@ -205,6 +246,7 @@ tmux set-option -gq @git_revamped_ticker_pid someone-else"
 
 @test "plan - an option from the command line rides on the jobs and the keys, quoted for the shell and for tmux" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{git}'
 
   # Act
@@ -224,6 +266,7 @@ tmux set-option -gq @git_revamped_ticker_pid someone-else"
   local home="${WORK}/plug #1 100% in"
   mkdir -p "${home}"
   cp -Rf "${ROOT}/bin" "${ROOT}/lib" "${home}/"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{git}'
 
   # Act
@@ -239,6 +282,7 @@ tmux set-option -gq @git_revamped_ticker_pid someone-else"
 
 @test "plan - list prints what apply would send, one command per line, and sends nothing" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{git}'
   option key_lazygit F2
 

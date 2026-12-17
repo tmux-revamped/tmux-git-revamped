@@ -24,6 +24,7 @@ git_revamped_format() {
       printf "\t#{@git_revamped_%s}\t#{@git_revamped_%s_ts}\t#{@git_revamped_%s_lock}\t#{@git_revamped_%s_lock_ts}", key, key, key, key
       printf "\t#{@git_revamped_web_%s}\t#{@git_revamped_web_%s_ts}\t#{@git_revamped_web_%s_lock}\t#{@git_revamped_web_%s_lock_ts}", key, key, key, key
       printf "\t#{@git_revamped_fetch_%s}", key
+      printf "\t#{@revamped_breakpoints}"
     }
   '
 }
@@ -44,6 +45,7 @@ git_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -1293,26 +1295,12 @@ git_revamped_plan_keys() {
 }
 
 git_revamped_replaced() {
-  printf '%s\n' "$1" | GIT_REVAMPED_PUT="${GIT_REVAMPED_JOB}" awk -v mode="${GIT_REVAMPED_S_render}" -v kinds="${GIT_REVAMPED_METRICS}" -v holders="${GIT_REVAMPED_HOLDERS}" '
-    BEGIN {
-      command = ENVIRON["GIT_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-      split(holders, holder, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        target = (mode == "options") ? "#{E:@git_revamped_out_" kind[i] "}" : "#(" command " " kind[i] " #{q:pane_current_path})"
-        done = ""
-        while ((at = index(line, holder[i])) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder[i]))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${GIT_REVAMPED_S_breakpoints}"
+  if [ "${GIT_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{' "${GIT_REVAMPED_PLACEHOLDERS}" '#{E:@git_revamped_out_' '}' "${GIT_REVAMPED_S_medium}" "${GIT_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{' "${GIT_REVAMPED_PLACEHOLDERS}" "#(${GIT_REVAMPED_JOB} " ' #{q:pane_current_path})' "${GIT_REVAMPED_S_medium}" "${GIT_REVAMPED_S_compact}"
 }
 
 git_revamped_used() {
