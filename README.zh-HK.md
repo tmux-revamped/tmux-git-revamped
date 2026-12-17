@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-git-revamped</h1>
 
-# tmux-git-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示當前窗格的 git 分支、改動和託管平台數目，而不會阻塞顯示。</strong>
 
@@ -40,7 +40,7 @@ main ~ 2 + 5 - 1 ? 3
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | tmux | 3.2 或更新 | 家族的最低版本，以及 lazygit 彈出視窗 |
 | git | 在 `PATH` 中 | 狀態列的所有片段 |
 | gh、glab | 可選，已登入 | 託管平台片段和 browse 鍵 |
@@ -90,7 +90,7 @@ main ~ 2 + 5 - 1 ? 3
 在倉庫之外，兩個預留位置都不顯示任何內容。分離的 HEAD 顯示短提交雜湊和最近的標籤，而不是 `HEAD`。
 
 | 預留位置 | 輸出 |
-|:---|:---|
+| :--- | :--- |
 | `#{git}` | 當前窗格倉庫的完整狀態 |
 | `#{git_branch}` | 僅分支名 |
 
@@ -108,7 +108,7 @@ set -g @git_revamped_web '1'
 分支之後，每個片段都有計數、顏色和圖示。第一組預設開啟，其餘需要手動開啟。
 
 | 類型 | 預設顏色 | `ascii` 圖示 | `nerd` 字形 | 顯示內容 |
-|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- |
 | `changed` | yellow | `~` | `oct-diff_modified` | 已改但未暫存的檔案 |
 | `insertions` | green | `+` | `oct-diff_added` | 其中新增的行 |
 | `deletions` | red | `-` | `oct-diff_removed` | 其中刪除的行 |
@@ -168,7 +168,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 這些調色盤把每組顏色對應到主題。每個值放進樣式裡，例如 `set -g @git_revamped_insertions_color '#[fg=#a6e3a1]'`。
 
 | 主題 | insertions、ahead | changed、behind | deletions、bug | untracked、commit、issue | pr | stash、review |
-|:---|:---|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` | `#89b4fa` | `#94e2d5` | `#cba6f7` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` | `#bd93f9` | `#8be9fd` | `#ff79c6` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` | `#81a1c1` | `#88c0d0` | `#b48ead` |
@@ -179,7 +179,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### 指令
 
 | 指令 | 作用 |
-|:---|:---|
+| :--- | :--- |
 | `git-revamped apply` | 立即綁定按鍵並填充預留位置；tmux 載入外掛時由入口腳本執行 |
 | `git-revamped list` | 列印 `apply` 將傳送的每條指令，不做任何更改；`--json` 輸出一個物件 |
 | `git-revamped status [DIR]` | 列印資料夾（預設為當前資料夾）的快取狀態，快取過舊時啟動更新；狀態列執行它 |
@@ -203,7 +203,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### 狀態
 
 | 選項 | 預設值 | 含義 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_render` | `jobs` | jobs 或 options；`options` 切換到上面說明的繪製模式 |
 | `@git_revamped_interval` | `5` | 快取狀態保持新鮮的秒數，以及 options 模式程序的週期 |
 | `@git_revamped_max_branch` | `25` | 分支名保留的字元數，超出後以 `...` 結尾 |
@@ -225,7 +225,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### 託管平台
 
 | 選項 | 預設值 | 含義 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_web` | `0` | `1` 加入託管平台片段 |
 | `@git_revamped_web_interval` | `300` | 託管平台片段保持快取的秒數 |
 | `@git_revamped_web_zero` | `1` | `0` 隱藏為零的託管平台數目 |
@@ -235,7 +235,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### 按鍵
 
 | 選項 | 預設值 | 含義 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_key_menu` | `M-v` | 分支選單的按鍵；`off` 不綁定任何鍵 |
 | `@git_revamped_key_lazygit` | unset | lazygit 操作的按鍵；`off` 不綁定任何鍵 |
 | `@git_revamped_key_browse` | unset | browse 操作的按鍵；`off` 不綁定任何鍵 |
@@ -243,7 +243,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### 外觀
 
 | 選項 | 預設值 | 含義 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_before` | empty | 僅在狀態不為空時放在狀態之前的格式 |
 | `@git_revamped_after` | empty | 僅在狀態不為空時放在狀態之後的格式 |
 | `@git_revamped_reset` | `#[default]` | 結束每個片段的樣式；`off` 不結束任何內容，只用 `#[fg=...]` 會保留 `@git_revamped_before` 設定的背景 |
@@ -254,7 +254,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 外掛自己寫這些選項，請不要設定它們。
 
 | 選項 | 內容 |
-|:---|:---|
+| :--- | :--- |
 | `@git_revamped_published` | 狀態列使用的預留位置，載入時記錄，使 options 繪製模式只發佈這些 |
 | `@git_revamped_out_status`, `@git_revamped_out_branch` | options 繪製模式下保存各窗格繪製值的窗格選項 |
 | `@git_revamped_ticker_pid` | options 模式背景程序的程序 ID |
@@ -264,7 +264,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ## 快速鍵
 
 | 按鍵 | 操作 | 預設 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `prefix + M-v` | 分支選單：列出本地分支並切換到所選分支，工作區有改動時拒絕切換 | 已綁定 |
 | `@git_revamped_key_lazygit` | 在以窗格資料夾為根的 90% 彈出視窗中開啟 lazygit | 未綁定 |
 | `@git_revamped_key_browse` | 透過 `gh browse` 或 `glab repo view --web` 在瀏覽器中開啟倉庫 | 未綁定 |
@@ -418,19 +418,19 @@ set -g @git_revamped_key_browse 'B'
 外掛使用 POSIX `sh`。CI 在下面每一行上執行所有測試套件。
 
 | Shell | 狀態 |
-|:---|:---|
+| :--- | :--- |
 | `dash`，macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x，系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:---|:---|
+| :--- | :--- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系統內建工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:---|:---|
+| :--- | :--- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，要求零問題 |
 | `make test` | 在系統 `sh` 下執行 bats 套件 |
@@ -457,7 +457,7 @@ set -g @git_revamped_key_browse 'B'
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

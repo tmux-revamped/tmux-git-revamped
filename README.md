@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-git-revamped</h1>
 
-# tmux-git-revamped
+<div align="center">
 
 <strong>Show the active pane's git branch, changes and provider counts in the tmux status bar without blocking it.</strong>
 
@@ -40,7 +40,7 @@ main ~ 2 + 5 - 1 ? 3
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | tmux | 3.2 or later | the family floor, and the lazygit popup |
 | git | on `PATH` | every segment of the status |
 | gh, glab | optional, logged in | the provider segment and the browse key |
@@ -90,7 +90,7 @@ main ~ 2 + 5 - 1 ? 3
 Outside a repository both placeholders render nothing. A detached HEAD shows the short commit hash and the nearest tag instead of `HEAD`.
 
 | Placeholder | Output |
-|:---|:---|
+| :--- | :--- |
 | `#{git}` | the full status of the active pane's repository |
 | `#{git_branch}` | the branch name only |
 
@@ -108,7 +108,7 @@ set -g @git_revamped_web '1'
 After the branch, each segment has a count, a colour and an icon. The first group is on by default, and the rest are opt-in.
 
 | Kind | Default color | `ascii` icon | `nerd` glyph | Shows |
-|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- |
 | `changed` | yellow | `~` | `oct-diff_modified` | the files changed and not staged |
 | `insertions` | green | `+` | `oct-diff_added` | the lines added in them |
 | `deletions` | red | `-` | `oct-diff_removed` | the lines removed in them |
@@ -168,7 +168,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 These palettes map each colour group to the theme. Each value goes in a style, such as `set -g @git_revamped_insertions_color '#[fg=#a6e3a1]'`.
 
 | Theme | insertions, ahead | changed, behind | deletions, bug | untracked, commit, issue | pr | stash, review |
-|:---|:---|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` | `#89b4fa` | `#94e2d5` | `#cba6f7` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` | `#bd93f9` | `#8be9fd` | `#ff79c6` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` | `#81a1c1` | `#88c0d0` | `#b48ead` |
@@ -179,7 +179,7 @@ These palettes map each colour group to the theme. Each value goes in a style, s
 ### Commands
 
 | Command | What it does |
-|:---|:---|
+| :--- | :--- |
 | `git-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `git-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `git-revamped status [DIR]` | Prints the cached status of a folder, the current one by default, and starts a refresh when the cache is old; the status line runs it |
@@ -203,7 +203,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Status
 
 | Option | Default | Meaning |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_render` | `jobs` | jobs or options; `options` switches to the render mode described above |
 | `@git_revamped_interval` | `5` | seconds a cached status stays fresh, and the tick of the options-mode process |
 | `@git_revamped_max_branch` | `25` | branch characters kept before it ends in `...` |
@@ -225,7 +225,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Provider
 
 | Option | Default | Meaning |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_web` | `0` | `1` adds the provider segment |
 | `@git_revamped_web_interval` | `300` | seconds the provider segment stays cached |
 | `@git_revamped_web_zero` | `1` | `0` hides provider counts that are zero |
@@ -235,7 +235,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Keys
 
 | Option | Default | Meaning |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_key_menu` | `M-v` | key for the branch menu; `off` binds nothing |
 | `@git_revamped_key_lazygit` | unset | key for the lazygit action; `off` binds nothing |
 | `@git_revamped_key_browse` | unset | key for the browse action; `off` binds nothing |
@@ -243,7 +243,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Look
 
 | Option | Default | Meaning |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_before` | empty | format placed before the status, only when the status is not empty |
 | `@git_revamped_after` | empty | format placed after the status, only when the status is not empty |
 | `@git_revamped_reset` | `#[default]` | style that closes every segment; `off` closes nothing, and a plain `#[fg=...]` keeps a background set by `@git_revamped_before` |
@@ -254,7 +254,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:---|:---|
+| :--- | :--- |
 | `@git_revamped_published` | The placeholders the status line uses, recorded at load so the options render mode publishes only those |
 | `@git_revamped_out_status`, `@git_revamped_out_branch` | Pane options holding each pane's rendered value in the options render mode |
 | `@git_revamped_ticker_pid` | The process id of the options-mode background process |
@@ -264,7 +264,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `prefix + M-v` | branch menu: lists local branches and checks out the chosen one, refusing while the working tree is dirty | Bound |
 | `@git_revamped_key_lazygit` | lazygit in a 90% popup rooted at the pane's folder | Unbound |
 | `@git_revamped_key_browse` | open the repository in the browser through `gh browse` or `glab repo view --web` | Unbound |
@@ -418,19 +418,19 @@ The recordings run the real plugin and tmux, on demo repositories whose remote i
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:---|:---|
+| :--- | :--- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:---|:---|
+| :--- | :--- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:---|:---|
+| :--- | :--- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -457,7 +457,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

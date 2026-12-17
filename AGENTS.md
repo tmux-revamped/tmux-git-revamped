@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-git-revamped. What it is and 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`git-revamped.tmux`](git-revamped.tmux) | The entry point TPM runs: it runs `bin/git-revamped apply` |
 | [`bin/git-revamped`](bin/git-revamped) | The command: `apply`, `list`, `status`, `branch`, `show`, `refresh`, `menu`, `checkout`, `lazygit`, `browse`, `daemon`, `doctor`, `version`, `help` and the menu. The commands a key or the status line runs load no interface module |
 | [`lib/git.sh`](lib/git.sh) | Reading the settings and the cache, the git readers, the segments and their rendering, the provider calls, the cache refresh, the publisher's tick, the key actions and the binding |

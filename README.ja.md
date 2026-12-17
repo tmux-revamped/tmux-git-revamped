@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-git-revamped</h1>
 
-# tmux-git-revamped
+<div align="center">
 
 <strong>アクティブなペインのgitブランチ、変更、プロバイダーの件数を、描画を止めずにtmuxのステータスバーに表示します。</strong>
 
@@ -40,7 +40,7 @@ main ~ 2 + 5 - 1 ? 3
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | tmux | 3.2 以降 | ファミリーの下限、および lazygit のポップアップ |
 | git | `PATH` 上 | ステータスのすべてのセグメント |
 | gh、glab | 任意、ログイン済み | プロバイダーのセグメントと browse キー |
@@ -90,7 +90,7 @@ main ~ 2 + 5 - 1 ? 3
 リポジトリの外では、どちらのプレースホルダーも何も表示しません。デタッチされた HEAD は、`HEAD` の代わりに短いコミットハッシュと最も近いタグを表示します。
 
 | プレースホルダー | 出力 |
-|:---|:---|
+| :--- | :--- |
 | `#{git}` | アクティブなペインのリポジトリの完全なステータス |
 | `#{git_branch}` | ブランチ名のみ |
 
@@ -108,7 +108,7 @@ set -g @git_revamped_web '1'
 ブランチの後ろに、各セグメントは件数、色、アイコンを持ちます。最初のグループは既定で有効、残りはオプトインです。
 
 | 種類 | 既定の色 | `ascii` アイコン | `nerd` グリフ | 表示内容 |
-|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- |
 | `changed` | yellow | `~` | `oct-diff_modified` | 変更されたがステージされていないファイル |
 | `insertions` | green | `+` | `oct-diff_added` | その追加行 |
 | `deletions` | red | `-` | `oct-diff_removed` | その削除行 |
@@ -168,7 +168,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 次のパレットは、色のグループをテーマに対応させます。各値はスタイルに入れます。たとえば `set -g @git_revamped_insertions_color '#[fg=#a6e3a1]'` のようにします。
 
 | テーマ | insertions、ahead | changed、behind | deletions、bug | untracked、commit、issue | pr | stash、review |
-|:---|:---|:---|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Catppuccin Mocha | `#a6e3a1` | `#f9e2af` | `#f38ba8` | `#89b4fa` | `#94e2d5` | `#cba6f7` |
 | Dracula | `#50fa7b` | `#f1fa8c` | `#ff5555` | `#bd93f9` | `#8be9fd` | `#ff79c6` |
 | Nord | `#a3be8c` | `#ebcb8b` | `#bf616a` | `#81a1c1` | `#88c0d0` | `#b48ead` |
@@ -179,7 +179,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### コマンド
 
 | コマンド | 内容 |
-|:---|:---|
+| :--- | :--- |
 | `git-revamped apply` | キーを割り当て、プレースホルダーを今すぐ埋めます。tmux がプラグインを読み込むときにエントリーポイントが実行します |
 | `git-revamped list` | `apply` が送るすべてのコマンドを表示し、何も変更しません。`--json` は 1 つのオブジェクトを出力します |
 | `git-revamped status [DIR]` | フォルダー（既定は現在のフォルダー）のキャッシュ済みステータスを表示し、キャッシュが古ければ更新を始めます。ステータス行が実行します |
@@ -203,7 +203,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### ステータス
 
 | オプション | 既定値 | 意味 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_render` | `jobs` | jobs または options。`options` は上で説明した描画モードに切り替えます |
 | `@git_revamped_interval` | `5` | キャッシュ済みステータスが新鮮でいる秒数、および options モードのプロセスのティック |
 | `@git_revamped_max_branch` | `25` | `...` で終わる前に残すブランチの文字数 |
@@ -225,7 +225,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### プロバイダー
 
 | オプション | 既定値 | 意味 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_web` | `0` | `1` でプロバイダーのセグメントを加えます |
 | `@git_revamped_web_interval` | `300` | プロバイダーのセグメントがキャッシュされる秒数 |
 | `@git_revamped_web_zero` | `1` | `0` でゼロのプロバイダー件数を隠します |
@@ -235,7 +235,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### キー
 
 | オプション | 既定値 | 意味 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_key_menu` | `M-v` | ブランチメニューのキー。`off` で何も割り当てません |
 | `@git_revamped_key_lazygit` | unset | lazygit アクションのキー。`off` で何も割り当てません |
 | `@git_revamped_key_browse` | unset | browse アクションのキー。`off` で何も割り当てません |
@@ -243,7 +243,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ### 見た目
 
 | オプション | 既定値 | 意味 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `@git_revamped_before` | empty | ステータスが空でないときだけ、ステータスの前に置く書式 |
 | `@git_revamped_after` | empty | ステータスが空でないときだけ、ステータスの後ろに置く書式 |
 | `@git_revamped_reset` | `#[default]` | すべてのセグメントを閉じるスタイル。`off` は何も閉じず、`#[fg=...]` だけにすると `@git_revamped_before` が設定した背景が残ります |
@@ -254,7 +254,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 プラグインがこれらのオプションを自分で書きます。設定しないでください。
 
 | オプション | 内容 |
-|:---|:---|
+| :--- | :--- |
 | `@git_revamped_published` | ステータス行が使うプレースホルダー。options 描画モードがそれだけを公開するように、読み込み時に記録されます |
 | `@git_revamped_out_status`, `@git_revamped_out_branch` | options 描画モードで、各ペインの描画済みの値を保持するペインオプション |
 | `@git_revamped_ticker_pid` | options モードのバックグラウンドプロセスのプロセス ID |
@@ -264,7 +264,7 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `prefix + M-v` | ブランチメニュー：ローカルブランチを一覧し、選んだものをチェックアウトします。作業ツリーに変更があるときは断ります | 割り当て済み |
 | `@git_revamped_key_lazygit` | ペインのフォルダーを起点にした 90% のポップアップで lazygit | 未割り当て |
 | `@git_revamped_key_browse` | `gh browse` または `glab repo view --web` でリポジトリをブラウザーで開く | 未割り当て |
@@ -418,19 +418,19 @@ set -g @git_revamped_key_browse 'B'
 プラグインは POSIX `sh` です。CI は下の各行ですべてのスイートを実行します。
 
 | シェル | 状態 |
-|:---|:---|
+| :--- | :--- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:---|:---|
+| :--- | :--- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:---|:---|
+| :--- | :--- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のスイート |
@@ -457,7 +457,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |
