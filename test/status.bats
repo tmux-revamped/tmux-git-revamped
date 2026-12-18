@@ -293,6 +293,147 @@ conflicted() {
   [[ "${output}" == 'HEAD#[default]' ]]
 }
 
+@test "status - the medium form keeps the branch, the change counts and ahead and behind, and drops the provider segments" {
+  # Arrange
+  make_repo
+  make_remote
+  commit_file a.txt "chore: add a" old
+  printf 'new\n' >"${REPO}/a.txt"
+  : >"${REPO}/one"
+  option ahead_behind 1
+  option web 1
+  local key now
+  key=$(key_of "${REPO}")
+  now=$(date +%s)
+  option "web_${key}" ' #[fg=cyan]PR 3#[default]'
+  option "web_${key}_ts" "${now}"
+  tool refresh "${REPO}"
+
+  # Act
+  tool status medium "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'main#[default] #[fg=yellow]~ 1#[default] #[fg=green]+ 1#[default] #[fg=red]- 1#[default] #[fg=blue]? 1#[default] #[fg=green]^ 1#[default]' ]]
+}
+
+@test "status - the full form of the same cache keeps the provider segments" {
+  # Arrange
+  make_repo
+  make_remote
+  commit_file a.txt "chore: add a" old
+  printf 'new\n' >"${REPO}/a.txt"
+  : >"${REPO}/one"
+  option ahead_behind 1
+  option web 1
+  local key now
+  key=$(key_of "${REPO}")
+  now=$(date +%s)
+  option "web_${key}" ' #[fg=cyan]PR 3#[default]'
+  option "web_${key}_ts" "${now}"
+  tool refresh "${REPO}"
+
+  # Act
+  tool status "${REPO}"
+
+  # Assert
+  [[ "${output}" == *'PR 3'* ]]
+}
+
+@test "status - the compact form cuts the branch to 16 characters and adds one mark when the tree has any change" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b feature-walk-long-name
+  : >"${REPO}/one"
+  tool refresh "${REPO}"
+
+  # Act
+  tool status compact "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'feature-walk-lon*#[default]' ]]
+}
+
+@test "status - the compact form of a clean tree is the branch alone, with no mark" {
+  # Arrange
+  make_repo
+  tool refresh "${REPO}"
+
+  # Act
+  tool status compact "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'main#[default]' ]]
+}
+
+@test "status - the compact form is cut before a hash in the branch name is doubled" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b 'a#bcdefghijklmnopqrstuvwxyz'
+  tool refresh "${REPO}"
+
+  # Act
+  tool status compact "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'a##bcdefghijklmno#[default]' ]]
+}
+
+@test "status - the compact form never exceeds the longest branch the settings allow" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b feature-walk-long-name
+  option max_branch 8
+  tool refresh "${REPO}"
+
+  # Act
+  tool status compact "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'feature-#[default]' ]]
+}
+
+@test "status - the branch command prints the whole branch in its medium form and the cut branch in its compact form" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b feature-walk-long-name
+  : >"${REPO}/one"
+  tool branch medium "${REPO}"
+  [[ "${output}" == 'feature-walk-long-name#[default]' ]]
+
+  # Act
+  tool branch compact "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'feature-walk-lon#[default]' ]]
+}
+
+@test "status - a form the status command does not know prints the full form" {
+  # Arrange
+  make_repo
+  : >"${REPO}/one"
+  tool refresh "${REPO}"
+
+  # Act
+  tool status wide "${REPO}"
+
+  # Assert
+  [[ "${output}" == 'main#[default] #[fg=blue]? 1#[default]' ]]
+}
+
+@test "status - a form given with no folder reads the current folder" {
+  # Arrange
+  make_repo
+  : >"${REPO}/one"
+  cd "${REPO}"
+  tool refresh "${REPO}"
+
+  # Act
+  tool status compact
+
+  # Assert
+  [[ "${output}" == 'main*#[default]' ]]
+}
+
 @test "status - the nerd icons, the colours, the icons, the reset, and the text before and after come from the options" {
   # Arrange
   make_repo

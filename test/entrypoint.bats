@@ -59,6 +59,7 @@ teardown() {
   local home="${WORK}/my plugins"
   mkdir -p "${home}"
   cp -Rf "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/git-revamped.tmux" "${home}/"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{git_branch}'
 
   # Act
@@ -90,6 +91,35 @@ host_walk() {
 
   # Act
   run host_walk 250 '[walk][walk ? 1]' 150 '[walk][walk ? 1]' 90 '[walk][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws the provider counts at full width, the branch and changes at medium width and the cut branch with one mark at compact width" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b feature-walk-long-name
+  git -C "${REPO}" remote add origin https://github.com/tmux-revamped/tmux-git-revamped
+  printf 'x\n' >"${REPO}/new.txt"
+  stand_in gh 'case "$*" in
+"pr list"*) printf "3\n" ;;
+"pr status"*) printf "2\n" ;;
+"issue list"*labels*) printf "1\n" ;;
+"issue list"*) printf "4\n" ;;
+"pr checks"*) printf "pass\n" ;;
+*) exit 1 ;;
+esac'
+  option web 1
+  option interval 1
+  attach_client "${REPO}"
+  tmux set-option -g status-interval 1
+  tmux set-option -g status-right-length 120
+  tmux set-option -g status-right '[#{git}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[feature-walk-long-name ? 1 PR 3 R 2 I 3 B 1 CI pass]' 150 '[feature-walk-long-name ? 1]' 90 '[feature-walk-lon*]'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
@@ -141,6 +171,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @git_revamped_render options
   tmux set-option -g status-right $'a\n#{git_branch} \\n\nb'
 

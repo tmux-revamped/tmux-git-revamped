@@ -149,7 +149,7 @@ set -g @git_revamped_render 'options'
 
 ### Status width
 
-`#{git}` carries the branch with every count, so by default every width keeps both placeholders; on a crowded status line, name only `branch` in `@git_revamped_compact` and a narrow client drops the counts, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@git_revamped_medium` names; below the lower one, only those `@git_revamped_compact` names. The names are `status` for `#{git}` and `branch` for `#{git_branch}`. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms of `#{git}` and `#{git_branch}` and then hides them, so a crowded status line still fits. This is how a web page adapts to a phone, a tablet and a desktop. In the medium form `#{git}` is the branch with ahead and behind and the change counts, without the provider segments; in the compact form it is the branch cut to 16 characters, followed by `*` when the tree has any change. `#{git_branch}` stays the branch at medium width and is cut to 16 characters at compact width. By default both tiers keep both placeholders, and naming only `branch` in `@git_revamped_compact` hides `#{git}` at compact width. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@git_revamped_medium` names; below the lower one, only those `@git_revamped_compact` names. The names are `status` for `#{git}` and `branch` for `#{git_branch}`. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -191,8 +191,8 @@ These palettes map each colour group to the theme. Each value goes in a style, s
 | :--- | :--- |
 | `git-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `git-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `git-revamped status [DIR]` | Prints the cached status of a folder, the current one by default, and starts a refresh when the cache is old; the status line runs it |
-| `git-revamped branch [DIR]` | Prints the branch of a folder; the `#{git_branch}` placeholder runs it |
+| `git-revamped status [FORM] [DIR]` | Prints the cached status of a folder, the current one by default, in its `medium` or `compact` form when one is given, and starts a refresh when the cache is old; the status line runs it |
+| `git-revamped branch [FORM] [DIR]` | Prints the branch of a folder, cut to 16 characters in the `compact` form; the `#{git_branch}` placeholder runs it |
 | `git-revamped show [DIR]` | Reads a folder now and prints its status, without the tmux styles on a terminal |
 | `git-revamped refresh [DIR]` | Reads a folder now and caches its status |
 | `git-revamped menu [DIR]` | Opens the branch menu in tmux; the menu key runs it |

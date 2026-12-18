@@ -39,6 +39,28 @@ pane_holds() {
   [[ "${actual}" == "" ]]
 }
 
+@test "daemon - a tick publishes the medium and compact forms beside the full status and branch" {
+  # Arrange
+  make_repo
+  git -C "${REPO}" checkout -q -b feature-walk-long-name
+  : >"${REPO}/new"
+  local pane
+  pane=$(pane_in "${REPO}")
+  option published "status branch"
+
+  # Act
+  lib_run git 'git_revamped_tick'
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  pane_holds "${pane}" status 'feature-walk-long-name#[default] #[fg=blue]? 1#[default]'
+  pane_holds "${pane}" status_medium 'feature-walk-long-name#[default] #[fg=blue]? 1#[default]'
+  pane_holds "${pane}" status_compact 'feature-walk-lon*#[default]'
+  pane_holds "${pane}" branch 'feature-walk-long-name#[default]'
+  pane_holds "${pane}" branch_medium 'feature-walk-long-name#[default]'
+  pane_holds "${pane}" branch_compact 'feature-walk-lon#[default]'
+}
+
 @test "daemon - a percent sign in a branch is doubled for the status line, and the before and after text wrap it" {
   # Arrange
   make_repo

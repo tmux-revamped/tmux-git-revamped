@@ -294,7 +294,7 @@ exec sleep 30"
   key="$(key_of "${REPO}")"
   option "web_${key}" ' PR 9'
   option "web_${key}_ts" 1
-  local provider_limit=1
+  local provider_limit=3
 
   # Act
   REVAMPED_TEST_PROVIDER_LIMIT="${provider_limit}" show

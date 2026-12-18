@@ -57,11 +57,11 @@ Bind the keys and replace the status placeholders now. In the options render mod
 .B list
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
-.BI status " [folder]"
-Print the cached status of a folder, the current one by default, and start a refresh in the background when the cache is old. Outside a repository it prints an empty line.
+.BI status " [form] [folder]"
+Print the cached status of a folder, the current one by default, and start a refresh in the background when the cache is old. Outside a repository it prints an empty line. A form, medium or compact, given before the folder selects a shorter form: medium drops the provider segments, and compact is the branch cut to 16 characters followed by * when the tree has any change.
 .TP
-.BI branch " [folder]"
-Print the branch of a folder.
+.BI branch " [form] [folder]"
+Print the branch of a folder. In the compact form it is cut to 16 characters.
 .TP
 .BI show " [folder]"
 Read a folder now and print its status, without the tmux styles when the

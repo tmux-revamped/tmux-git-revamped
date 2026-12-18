@@ -149,7 +149,7 @@ set -g @git_revamped_render 'options'
 
 ### 状态栏宽度
 
-`#{git}` 同时显示分支和所有计数，所以默认在任何宽度下都保留两个占位符；状态栏拥挤时，在 `@git_revamped_compact` 中只列出 `branch`，较窄的客户端就会省去计数，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@git_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@git_revamped_compact` 列出的占位符。名称是 `#{git}` 的 `status` 和 `#{git_branch}` 的 `branch`。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+较窄的客户端先绘制较短形式的 `#{git}` 和 `#{git_branch}`，再把它们隐藏，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式下，`#{git}` 是带领先和落后数以及变更计数的分支，不含服务商片段；紧凑形式下，它是截断到 16 个字符的分支，工作树有任何变更时后面加一个 `*`。`#{git_branch}` 在中等宽度下保持完整分支，在紧凑宽度下截断到 16 个字符。默认两个层级都保留两个占位符，在 `@git_revamped_compact` 中只列出 `branch` 则在紧凑宽度下隐藏 `#{git}`。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@git_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@git_revamped_compact` 列出的占位符。名称是 `#{git}` 的 `status` 和 `#{git_branch}` 的 `branch`。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -191,8 +191,8 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 | :--- | :--- |
 | `git-revamped apply` | 立即绑定按键并填充占位符；tmux 加载插件时由入口脚本运行 |
 | `git-revamped list` | 打印 `apply` 将发送的每条命令，不做任何更改；`--json` 输出一个对象 |
-| `git-revamped status [DIR]` | 打印文件夹（默认当前文件夹）的缓存状态，缓存过旧时启动刷新；状态栏运行它 |
-| `git-revamped branch [DIR]` | 打印文件夹的分支；`#{git_branch}` 占位符运行它 |
+| `git-revamped status [FORM] [DIR]` | 打印文件夹（默认当前文件夹）的缓存状态，给出 `medium` 或 `compact` 时打印该形式，缓存过旧时启动刷新；状态栏运行它 |
+| `git-revamped branch [FORM] [DIR]` | 打印文件夹的分支，`compact` 形式截断到 16 个字符；`#{git_branch}` 占位符运行它 |
 | `git-revamped show [DIR]` | 立即读取文件夹并打印其状态，在终端上去掉 tmux 样式 |
 | `git-revamped refresh [DIR]` | 立即读取文件夹并缓存其状态 |
 | `git-revamped menu [DIR]` | 在 tmux 中打开分支菜单；菜单键运行它 |

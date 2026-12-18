@@ -149,7 +149,7 @@ set -g @git_revamped_render 'options'
 
 ### 狀態列寬度
 
-`#{git}` 同時顯示分支和所有計數，所以預設在任何寬度下都保留兩個佔位符；狀態列擠迫時，在 `@git_revamped_compact` 中只列出 `branch`，較窄的用戶端就會省去計數，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@git_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@git_revamped_compact` 列出的佔位符。名稱是 `#{git}` 的 `status` 和 `#{git_branch}` 的 `branch`。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+較窄的用戶端先繪製較短形式的 `#{git}` 和 `#{git_branch}`，再把它們隱藏，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。中等形式下，`#{git}` 是帶領先和落後數以及變更計數的分支，不含服務供應商片段；精簡形式下，它是截短到 16 個字元的分支，工作樹有任何變更時後面加一個 `*`。`#{git_branch}` 在中等寬度下保持完整分支，在精簡寬度下截短到 16 個字元。預設兩個層級都保留兩個佔位符，在 `@git_revamped_compact` 中只列出 `branch` 則在精簡寬度下隱藏 `#{git}`。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@git_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@git_revamped_compact` 列出的佔位符。名稱是 `#{git}` 的 `status` 和 `#{git_branch}` 的 `branch`。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -191,8 +191,8 @@ set -g @git_revamped_reset '#[fg=#{@thm_fg}]'
 | :--- | :--- |
 | `git-revamped apply` | 立即綁定按鍵並填充預留位置；tmux 載入外掛時由入口腳本執行 |
 | `git-revamped list` | 列印 `apply` 將傳送的每條指令，不做任何更改；`--json` 輸出一個物件 |
-| `git-revamped status [DIR]` | 列印資料夾（預設為當前資料夾）的快取狀態，快取過舊時啟動更新；狀態列執行它 |
-| `git-revamped branch [DIR]` | 列印資料夾的分支；`#{git_branch}` 預留位置執行它 |
+| `git-revamped status [FORM] [DIR]` | 列印資料夾（預設為當前資料夾）的快取狀態，給出 `medium` 或 `compact` 時列印該形式，快取過舊時啟動更新；狀態列執行它 |
+| `git-revamped branch [FORM] [DIR]` | 列印資料夾的分支，`compact` 形式截短到 16 個字元；`#{git_branch}` 預留位置執行它 |
 | `git-revamped show [DIR]` | 立即讀取資料夾並列印其狀態，在終端機上去掉 tmux 樣式 |
 | `git-revamped refresh [DIR]` | 立即讀取資料夾並快取其狀態 |
 | `git-revamped menu [DIR]` | 在 tmux 中開啟分支選單；選單鍵執行它 |

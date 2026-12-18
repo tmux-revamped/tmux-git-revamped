@@ -53,9 +53,13 @@ git-revamped - the branch, changes and provider counts in the status bar
 usage:
   git-revamped apply          bind the keys and fill the placeholders
   git-revamped list           print what apply would send to tmux
-  git-revamped status [DIR]   print the status of a folder from the cache,
-                              and start a refresh when the cache is old
-  git-revamped branch [DIR]   print the branch of a folder
+  git-revamped status [FORM] [DIR]
+                              print the status of a folder from the cache,
+                              in its medium or compact FORM when one is
+                              given, and start a refresh when it is old
+  git-revamped branch [FORM] [DIR]
+                              print the branch of a folder, cut to 16
+                              characters in the compact FORM
   git-revamped show [DIR]     read a folder now and print its status
   git-revamped refresh [DIR]  read a folder now and cache its status
   git-revamped menu [DIR]     open the branch menu in tmux
@@ -205,6 +209,9 @@ notes:
   only the placeholders --medium names, and one narrower than the lower
   breakpoint only those --compact names; all keeps every one, off none,
   and @revamped_breakpoints off shows every placeholder at any width.
+  The medium form of the status drops the provider segments, and its
+  compact form is the branch cut to 16 characters plus a * when the tree
+  has a change; the branch placeholder is cut the same way when compact.
   On a terminal, show prints the status without the tmux styles.
   The provider counts need gh or glab, logged in. A provider call that
   runs longer than 10 seconds is stopped, and the last counts stay.
@@ -470,8 +477,8 @@ git_revamped_run() {
   [ -z "${git_revamped_json}" ] || [ "${1:-}" = list ] || git_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) git_revamped_apply ;;
-  status) git_revamped_status "${2:-${PWD}}" ;;
-  branch) git_revamped_branch "${2:-${PWD}}" ;;
+  status) git_revamped_status "${2:-}" "${3:-}" ;;
+  branch) git_revamped_branch "${2:-}" "${3:-}" ;;
   menu) git_revamped_menu "${2:-${PWD}}" ;;
   lazygit) git_revamped_lazygit "${2:-${PWD}}" ;;
   browse) git_revamped_browse "${2:-${PWD}}" ;;

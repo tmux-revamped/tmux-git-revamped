@@ -47,10 +47,10 @@ bound() {
   tool list
 
   # Assert
-  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}),}} #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' branch #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},,#('${ROOT}/bin/git-revamped' branch #{q:pane_current_path})}}" ]]
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},#('${ROOT}/bin/git-revamped' status medium #{q:pane_current_path}),}} #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' branch #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},,#('${ROOT}/bin/git-revamped' branch compact #{q:pane_current_path})}}" ]]
 }
 
-@test "plan - the default tiers keep both placeholders at every width, so neither is wrapped" {
+@test "plan - the default tiers keep both placeholders at every width, each in the form of its tier" {
   # Arrange
   tmux set-option -g status-right '#{git} #{git_branch}'
 
@@ -58,7 +58,7 @@ bound() {
   tool list
 
   # Assert
-  [[ "${lines[1]}" == "set-option -gq status-right #('${ROOT}/bin/git-revamped' status #{q:pane_current_path}) #('${ROOT}/bin/git-revamped' branch #{q:pane_current_path})" ]]
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' status #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},#('${ROOT}/bin/git-revamped' status medium #{q:pane_current_path}),#('${ROOT}/bin/git-revamped' status compact #{q:pane_current_path})}} #{?#{e|>=:#{client_width},200},#('${ROOT}/bin/git-revamped' branch #{q:pane_current_path}),#{?#{e|>=:#{client_width},120},#('${ROOT}/bin/git-revamped' branch medium #{q:pane_current_path}),#('${ROOT}/bin/git-revamped' branch compact #{q:pane_current_path})}}" ]]
 }
 
 @test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
@@ -73,7 +73,7 @@ bound() {
   tool list
 
   # Assert
-  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@git_revamped_out_status},#{?#{e|>=:#{client_width},80},,#{E:@git_revamped_out_status}}}#{?#{e|>=:#{client_width},100},#{E:@git_revamped_out_branch},#{?#{e|>=:#{client_width},80},#{E:@git_revamped_out_branch},}}" ]]
+  [[ "${lines[1]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@git_revamped_out_status},#{?#{e|>=:#{client_width},80},,#{E:@git_revamped_out_status_compact}}}#{?#{e|>=:#{client_width},100},#{E:@git_revamped_out_branch},#{?#{e|>=:#{client_width},80},#{E:@git_revamped_out_branch_medium},}}" ]]
 }
 
 @test "plan - applying twice changes nothing" {

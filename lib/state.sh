@@ -89,7 +89,7 @@ ci_pending_icon
 ci_pending_label	pending'
 GIT_REVAMPED_NAMES='render medium compact interval max_branch untracked staged conflict state stash ahead_behind autofetch autofetch_interval last_commit upstream base_branch worktree submodule clean web web_interval web_zero ci gh_accounts key_menu key_lazygit key_browse before after reset icons branch_color branch_icon changed_color changed_icon insertions_color insertions_icon deletions_color deletions_icon untracked_color untracked_icon staged_color staged_icon conflict_color conflict_icon state_color state_icon stash_color stash_icon ahead_color ahead_icon behind_color behind_icon commit_color commit_icon pr_color pr_icon review_color review_icon issue_color issue_icon bug_color bug_icon upstream_color upstream_icon noupstream_color noupstream_icon divergence_color divergence_icon worktree_color worktree_icon submodule_color submodule_icon clean_color clean_icon ci_pass_color ci_pass_icon ci_pass_label ci_fail_color ci_fail_icon ci_fail_label ci_pending_color ci_pending_icon ci_pending_label'
 GIT_REVAMPED_CARRIED='render interval max_branch untracked staged conflict state stash ahead_behind autofetch autofetch_interval last_commit upstream base_branch worktree submodule clean web web_interval web_zero ci gh_accounts before after reset icons branch_color branch_icon changed_color changed_icon insertions_color insertions_icon deletions_color deletions_icon untracked_color untracked_icon staged_color staged_icon conflict_color conflict_icon state_color state_icon stash_color stash_icon ahead_color ahead_icon behind_color behind_icon commit_color commit_icon pr_color pr_icon review_color review_icon issue_color issue_icon bug_color bug_icon upstream_color upstream_icon noupstream_color noupstream_icon divergence_color divergence_icon worktree_color worktree_icon submodule_color submodule_icon clean_color clean_icon ci_pass_color ci_pass_icon ci_pass_label ci_fail_color ci_fail_icon ci_fail_label ci_pending_color ci_pending_icon ci_pending_label'
-GIT_REVAMPED_LIVE='published cache cache_ts cache_lock cache_lock_ts webcache webcache_ts webcache_lock webcache_lock_ts fetched'
+GIT_REVAMPED_LIVE='published cache cache_ts cache_lock cache_lock_ts webcache webcache_ts webcache_lock webcache_lock_ts fetched cache_medium cache_compact'
 GIT_REVAMPED_S_render='jobs'
 GIT_REVAMPED_S_medium='status branch'
 GIT_REVAMPED_S_compact='status branch'
@@ -185,9 +185,17 @@ GIT_REVAMPED_S_webcache_ts=''
 GIT_REVAMPED_S_webcache_lock=''
 GIT_REVAMPED_S_webcache_lock_ts=''
 GIT_REVAMPED_S_fetched=''
+GIT_REVAMPED_S_cache_medium=''
+GIT_REVAMPED_S_cache_compact=''
 GIT_REVAMPED_METRICS='status branch'
 GIT_REVAMPED_HOLDERS='#{git} #{git_branch}'
 GIT_REVAMPED_PLACEHOLDERS='git=status git_branch=branch'
+GIT_REVAMPED_SHORT='status branch'
+GIT_REVAMPED_FORM=full
+GIT_REVAMPED_COMPACT_BRANCH=16
+GIT_REVAMPED_DIRTY_MARK='*'
+GIT_REVAMPED_BUILT_MEDIUM=''
+GIT_REVAMPED_BUILT_COMPACT=''
 GIT_REVAMPED_DEFAULT_MENU_KEY='M-v'
 GIT_REVAMPED_DEFAULT_INTERVAL=5
 GIT_REVAMPED_DEFAULT_MAX_BRANCH=25

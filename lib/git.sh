@@ -24,6 +24,7 @@ git_revamped_format() {
       printf "\t#{@git_revamped_%s}\t#{@git_revamped_%s_ts}\t#{@git_revamped_%s_lock}\t#{@git_revamped_%s_lock_ts}", key, key, key, key
       printf "\t#{@git_revamped_web_%s}\t#{@git_revamped_web_%s_ts}\t#{@git_revamped_web_%s_lock}\t#{@git_revamped_web_%s_lock_ts}", key, key, key, key
       printf "\t#{@git_revamped_fetch_%s}", key
+      printf "\t#{@git_revamped_%s_medium}\t#{@git_revamped_%s_compact}", key, key
       printf "\t#{@revamped_breakpoints}"
     }
   '
@@ -68,6 +69,10 @@ EOF
   GIT_REVAMPED_S_cache="${REVAMPED_TMUX_VALUE}"
   revamped_tmux_unword "${GIT_REVAMPED_S_webcache}" || return
   GIT_REVAMPED_S_webcache="${REVAMPED_TMUX_VALUE}"
+  revamped_tmux_unword "${GIT_REVAMPED_S_cache_medium}" || return
+  GIT_REVAMPED_S_cache_medium="${REVAMPED_TMUX_VALUE}"
+  revamped_tmux_unword "${GIT_REVAMPED_S_cache_compact}" || return
+  GIT_REVAMPED_S_cache_compact="${REVAMPED_TMUX_VALUE}"
 }
 
 git_revamped_load_for() {
@@ -147,7 +152,16 @@ git_revamped_cut() {
   else
     unset LC_ALL
   fi
-  GIT_REVAMPED_OUT="${GIT_REVAMPED_OUT}..."
+  GIT_REVAMPED_OUT="${GIT_REVAMPED_OUT}${3-...}"
+}
+
+git_revamped_short_branch() {
+  git_revamped_number "${GIT_REVAMPED_S_max_branch}" "${GIT_REVAMPED_DEFAULT_MAX_BRANCH}"
+  git_revamped_short_branch_limit="${GIT_REVAMPED_NUMBER}"
+  [ "${git_revamped_short_branch_limit}" -le "${GIT_REVAMPED_COMPACT_BRANCH}" ] || git_revamped_short_branch_limit="${GIT_REVAMPED_COMPACT_BRANCH}"
+  git_revamped_cut "$1" "${git_revamped_short_branch_limit}" ''
+  git_revamped_replace "${GIT_REVAMPED_OUT}"
+  GIT_REVAMPED_OUT="${GIT_REVAMPED_DOUBLED}"
 }
 
 git_revamped_off() {
@@ -419,10 +433,18 @@ git_revamped_build_head() {
     GIT_REVAMPED_V_detached=1
     git_revamped_detached "$1"
   fi
+  git_revamped_build_head_name="${GIT_REVAMPED_OUT}"
   git_revamped_cut "${GIT_REVAMPED_OUT}" "${GIT_REVAMPED_S_max_branch}"
   git_revamped_replace "${GIT_REVAMPED_OUT}"
   git_revamped_branch_segment "${GIT_REVAMPED_DOUBLED}"
   GIT_REVAMPED_BUILT="${GIT_REVAMPED_SEG}"
+  git_revamped_short_branch "${git_revamped_build_head_name}"
+  git_revamped_build_head_mark=""
+  if [ "$((GIT_REVAMPED_V_modified + GIT_REVAMPED_V_untracked))" -gt 0 ]; then
+    git_revamped_build_head_mark="${GIT_REVAMPED_DIRTY_MARK}"
+  fi
+  git_revamped_branch_segment "${GIT_REVAMPED_OUT}${git_revamped_build_head_mark}"
+  GIT_REVAMPED_BUILT_COMPACT="${GIT_REVAMPED_SEG}"
 }
 
 git_revamped_build_upstream() {
@@ -515,7 +537,7 @@ git_revamped_build_commit() {
 }
 
 git_revamped_build() {
-  GIT_REVAMPED_BUILT=""
+  GIT_REVAMPED_BUILT="" GIT_REVAMPED_BUILT_MEDIUM="" GIT_REVAMPED_BUILT_COMPACT=""
   git_revamped_read "$1" status -b --porcelain || return 0
   GIT_REVAMPED_V_status="${GIT_REVAMPED_TEXT}"
   IFS= read -r GIT_REVAMPED_V_header <<EOF
@@ -533,6 +555,7 @@ EOF
   git_revamped_build_base "$1"
   git_revamped_build_submodule "$1"
   git_revamped_build_commit "$1"
+  GIT_REVAMPED_BUILT_MEDIUM="${GIT_REVAMPED_BUILT}"
   [ "${GIT_REVAMPED_S_web}" != 1 ] || git_revamped_web_cached "$1"
 }
 
@@ -886,6 +909,10 @@ git_revamped_refresh() {
   git_revamped_now
   git_revamped_autofetch "$1"
   git_revamped_build "$1"
+  revamped_tmux_word "${GIT_REVAMPED_BUILT_MEDIUM}"
+  revamped_tmux_set "@git_revamped_${GIT_REVAMPED_KEY}_medium" "${REVAMPED_TMUX_VALUE}" || :
+  revamped_tmux_word "${GIT_REVAMPED_BUILT_COMPACT}"
+  revamped_tmux_set "@git_revamped_${GIT_REVAMPED_KEY}_compact" "${REVAMPED_TMUX_VALUE}" || :
   revamped_tmux_word "${GIT_REVAMPED_BUILT}"
   revamped_cache_set "${GIT_REVAMPED_KEY}" "${REVAMPED_TMUX_VALUE}"
 }
@@ -898,17 +925,38 @@ git_revamped_serve() {
   if git_revamped_stale "${GIT_REVAMPED_S_cache_ts}" "${git_revamped_serve_limit}" && ! git_revamped_locked "${GIT_REVAMPED_S_cache_lock}" "${GIT_REVAMPED_S_cache_lock_ts}"; then
     revamped_cache_refresh_if_stale "${GIT_REVAMPED_KEY}" "${git_revamped_serve_limit}" git_revamped_refresh "${GIT_REVAMPED_DIR}" || :
   fi
-  GIT_REVAMPED_OUT="${GIT_REVAMPED_S_cache}"
-  [ "${GIT_REVAMPED_RAN}" != 1 ] || GIT_REVAMPED_OUT="${GIT_REVAMPED_BUILT}"
+  git_revamped_pick
+}
+
+git_revamped_pick() {
+  case "${GIT_REVAMPED_FORM}" in
+  medium)
+    GIT_REVAMPED_OUT="${GIT_REVAMPED_S_cache_medium}"
+    [ "${GIT_REVAMPED_RAN}" != 1 ] || GIT_REVAMPED_OUT="${GIT_REVAMPED_BUILT_MEDIUM}"
+    ;;
+  compact)
+    GIT_REVAMPED_OUT="${GIT_REVAMPED_S_cache_compact}"
+    [ "${GIT_REVAMPED_RAN}" != 1 ] || GIT_REVAMPED_OUT="${GIT_REVAMPED_BUILT_COMPACT}"
+    ;;
+  *)
+    GIT_REVAMPED_OUT="${GIT_REVAMPED_S_cache}"
+    [ "${GIT_REVAMPED_RAN}" != 1 ] || GIT_REVAMPED_OUT="${GIT_REVAMPED_BUILT}"
+    ;;
+  esac
   git_revamped_wrap
 }
 
 git_revamped_branch_value() {
   GIT_REVAMPED_OUT=""
   git_revamped_read "$1" rev-parse --abbrev-ref HEAD || return 0
-  git_revamped_cut "${GIT_REVAMPED_TEXT}" "${GIT_REVAMPED_S_max_branch}"
-  git_revamped_replace "${GIT_REVAMPED_OUT}"
-  git_revamped_branch_segment "${GIT_REVAMPED_DOUBLED}"
+  if [ "${GIT_REVAMPED_FORM}" = compact ]; then
+    git_revamped_short_branch "${GIT_REVAMPED_TEXT}"
+    git_revamped_branch_segment "${GIT_REVAMPED_OUT}"
+  else
+    git_revamped_cut "${GIT_REVAMPED_TEXT}" "${GIT_REVAMPED_S_max_branch}"
+    git_revamped_replace "${GIT_REVAMPED_OUT}"
+    git_revamped_branch_segment "${GIT_REVAMPED_DOUBLED}"
+  fi
   GIT_REVAMPED_OUT="${GIT_REVAMPED_SEG}"
   git_revamped_wrap
 }
@@ -921,7 +969,27 @@ git_revamped_value_for() {
   esac
 }
 
+git_revamped_form_args() {
+  GIT_REVAMPED_FORM=full
+  GIT_REVAMPED_ARG="${PWD}"
+  if [ -n "${2:-}" ]; then
+    GIT_REVAMPED_ARG="$2"
+    case "${1:-}" in
+    medium | compact) GIT_REVAMPED_FORM="$1" ;;
+    *) ;;
+    esac
+    return 0
+  fi
+  case "${1:-}" in
+  medium | compact) GIT_REVAMPED_FORM="$1" ;;
+  '') ;;
+  *) GIT_REVAMPED_ARG="$1" ;;
+  esac
+}
+
 git_revamped_status() {
+  git_revamped_form_args "$@"
+  set -- "${GIT_REVAMPED_ARG}"
   if ! git_revamped_is_repo "$1"; then
     printf '\n'
     return 0
@@ -932,6 +1000,8 @@ git_revamped_status() {
 }
 
 git_revamped_branch() {
+  git_revamped_form_args "$@"
+  set -- "${GIT_REVAMPED_ARG}"
   if ! git_revamped_is_repo "$1"; then
     printf '\n'
     return 0
@@ -972,9 +1042,26 @@ git_revamped_publish_pane() {
     git_revamped_publish_pane_rest="${git_revamped_publish_pane_rest#"${git_revamped_publish_pane_metric}"}"
     git_revamped_publish_pane_rest="${git_revamped_publish_pane_rest# }"
     [ -n "${git_revamped_publish_pane_metric}" ] || continue
+    GIT_REVAMPED_FORM=full
     git_revamped_value_for "${git_revamped_publish_pane_metric}" "$2"
     revamped_publish_add "@git_revamped_out_${git_revamped_publish_pane_metric}" "${GIT_REVAMPED_OUT}" "$1"
+    git_revamped_publish_forms "$1" "$2" "${git_revamped_publish_pane_metric}"
   done
+}
+
+git_revamped_publish_forms() {
+  case " ${GIT_REVAMPED_SHORT} " in
+  *" $3 "*) : ;;
+  *) return 0 ;;
+  esac
+  for GIT_REVAMPED_FORM in medium compact; do
+    case "$3" in
+    status) git_revamped_pick ;;
+    *) git_revamped_value_for "$3" "$2" ;;
+    esac
+    revamped_publish_add "@git_revamped_out_$3_${GIT_REVAMPED_FORM}" "${GIT_REVAMPED_OUT}" "$1"
+  done
+  GIT_REVAMPED_FORM=full
 }
 
 git_revamped_tick() {
@@ -1297,10 +1384,10 @@ git_revamped_plan_keys() {
 git_revamped_replaced() {
   revamped_publish_breakpoints "${GIT_REVAMPED_S_breakpoints}"
   if [ "${GIT_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{' "${GIT_REVAMPED_PLACEHOLDERS}" '#{E:@git_revamped_out_' '}' "${GIT_REVAMPED_S_medium}" "${GIT_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{' "${GIT_REVAMPED_PLACEHOLDERS}" '#{E:@git_revamped_out_' '}' "${GIT_REVAMPED_S_medium}" "${GIT_REVAMPED_S_compact}" "${GIT_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{' "${GIT_REVAMPED_PLACEHOLDERS}" "#(${GIT_REVAMPED_JOB} " ' #{q:pane_current_path})' "${GIT_REVAMPED_S_medium}" "${GIT_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{' "${GIT_REVAMPED_PLACEHOLDERS}" "#(${GIT_REVAMPED_JOB} " ' #{q:pane_current_path})' "${GIT_REVAMPED_S_medium}" "${GIT_REVAMPED_S_compact}" "${GIT_REVAMPED_SHORT}" ' '
 }
 
 git_revamped_used() {
