@@ -436,7 +436,7 @@ set -g @git_revamped_key_browse 'B'
 
 | システム | 状態 |
 | :--- | :--- |
-| macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で |
+| macOS | Apple Silicon の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で |
 
 ## 開発
