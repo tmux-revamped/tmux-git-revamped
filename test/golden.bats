@@ -2,6 +2,8 @@
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
+# shellcheck source=test/git_repo_helpers.bash
+source "${BATS_TEST_DIRNAME:-.}/git_repo_helpers.bash"
 
 setup() {
   harness_setup
