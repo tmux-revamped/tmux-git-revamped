@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.1.0](https://github.com/tmux-revamped/tmux-git-revamped/compare/v4.0.0...v4.1.0) (2026-12-28)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([817e682](https://github.com/tmux-revamped/tmux-git-revamped/commit/817e682fc19e60e5762b37b16cc0317cecc905c8))
+* offer no file after a fish option's value ([65fe319](https://github.com/tmux-revamped/tmux-git-revamped/commit/65fe319975a480df7081c7615741b25b5c2d6014))
+
+### Features
+
+* let narrow clients drop git placeholders ([7540a20](https://github.com/tmux-revamped/tmux-git-revamped/commit/7540a201b4a2376ebafe33d0ed874ecd48367bc4))
+* shorten git on narrow clients ([f19ef28](https://github.com/tmux-revamped/tmux-git-revamped/commit/f19ef28adc487a7aee9e0f3285b494e39480dcb9))
+
 ## [4.0.0](https://github.com/tmux-revamped/tmux-git-revamped/compare/v3.0.0...v4.0.0) (2026-12-04)
 
 * feat!: rewrite the plugin in POSIX sh ([9b33d7d](https://github.com/tmux-revamped/tmux-git-revamped/commit/9b33d7d281749ff86ae2f7da54d3b97f283a1af5))
